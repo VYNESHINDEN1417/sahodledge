@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PayrollsRouteImport } from './routes/payrolls'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as CompletedRouteImport } from './routes/completed'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,44 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CompletedRoute = CompletedRouteImport.update({
+  id: '/completed',
+  path: '/completed',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/payrolls': typeof PayrollsRoute
   '/settings': typeof SettingsRoute
+  '/completed': typeof CompletedRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/payrolls': typeof PayrollsRoute
   '/settings': typeof SettingsRoute
+  '/completed': typeof CompletedRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/payrolls': typeof PayrollsRoute
   '/settings': typeof SettingsRoute
+  '/completed': typeof CompletedRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/payrolls' | '/settings'
+  fullPaths: '/' | '/payrolls' | '/settings' | '/completed'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/payrolls' | '/settings'
-  id: '__root__' | '/' | '/payrolls' | '/settings'
+  to: '/' | '/payrolls' | '/settings' | '/completed'
+  id: '__root__' | '/' | '/payrolls' | '/settings' | '/completed'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   PayrollsRoute: typeof PayrollsRoute
   SettingsRoute: typeof SettingsRoute
+  CompletedRoute: typeof CompletedRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +92,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/completed': {
+      id: '/completed'
+      path: '/completed'
+      fullPath: '/completed'
+      preLoaderRoute: typeof CompletedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   PayrollsRoute: PayrollsRoute,
   SettingsRoute: SettingsRoute,
+  CompletedRoute: CompletedRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
