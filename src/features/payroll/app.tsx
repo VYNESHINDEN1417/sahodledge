@@ -293,10 +293,7 @@ function Ledger({
         const computed = window.getComputedStyle(source);
         for (let i = 0; i < computed.length; i += 1) {
           const property = computed.item(i);
-          destination instanceof HTMLElement || destination instanceof SVGElement
-            ? destination.setAttribute("style", destination.getAttribute("style") ?? "")
-            : null;
-          (destination as HTMLElement).style?.setProperty(
+          (destination as HTMLElement).style.setProperty(
             property,
             computed.getPropertyValue(property),
             computed.getPropertyPriority(property),
