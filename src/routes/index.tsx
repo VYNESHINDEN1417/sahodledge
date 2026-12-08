@@ -5,12 +5,12 @@ export const Route = createFileRoute("/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(seedQuery),
   head: () => ({
     meta: [
-      { title: "Pay Ledger — Daily Earnings" },
+      { title: "Payroll — Daily Earnings" },
       {
         name: "description",
         content: "Track today’s PHP earnings, overtime, and your active payroll cutoff.",
       },
-      { property: "og:title", content: "Pay Ledger — Daily Earnings" },
+      { property: "og:title", content: "Payroll — Daily Earnings" },
       {
         property: "og:description",
         content: "Your daily earnings and active cutoff, accurately accounted for.",
