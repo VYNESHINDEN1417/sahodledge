@@ -569,27 +569,34 @@ h2 {
   color: var(--foreground);
   margin-left: 5px;
 }
-/* Payroll history readability: prevent card text from collapsing on narrow screens. */
+/* Payroll history cards: explicit grid rows prevent button flex styles from collapsing content. */
 .payroll-list {
+  display: grid;
   width: 100%;
   min-width: 0;
   gap: 14px;
 }
 .payroll-list > button {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-items: start;
+  justify-items: stretch;
   width: 100%;
+  height: auto;
   min-width: 0;
   min-height: 0;
-  gap: 13px;
-  padding: 19px 20px;
+  gap: 12px;
+  padding: 18px;
   text-align: left;
-  line-height: 1.5;
+  line-height: 1.45;
   white-space: normal;
 }
 .payroll-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
   min-width: 0;
   gap: 12px;
   font-size: 14px;
@@ -598,8 +605,8 @@ h2 {
 .payroll-card-top > span {
   min-width: 0;
   flex: 1 1 auto;
-  overflow-wrap: normal;
-  word-break: normal;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 .payroll-card-top svg {
   flex: 0 0 18px;
@@ -609,34 +616,38 @@ h2 {
 .payroll-list > button > strong {
   display: block;
   width: 100%;
+  min-width: 0;
+  margin: 0;
   font-size: clamp(25px, 7vw, 30px);
   line-height: 1.2;
-  letter-spacing: normal;
-  overflow-wrap: normal;
-  word-break: normal;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 .payroll-card-bottom {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
   width: 100%;
   min-width: 0;
-  gap: 7px 16px;
+  gap: 8px 12px;
   font-size: 12px;
   line-height: 1.45;
 }
 .payroll-card-bottom > span {
   min-width: 0;
-  flex: 0 1 auto;
-  overflow-wrap: normal;
-  word-break: normal;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 .payroll-card-bottom > span:last-child {
+  margin-left: 0;
   text-align: right;
-  margin-left: auto;
 }
 .history-summary {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 24px;
   font-size: 12px;
   line-height: 1.5;
 }
@@ -650,8 +661,8 @@ h2 {
 }
 @media (max-width: 380px) {
   .payroll-list > button {
-    padding: 17px 16px;
-    gap: 11px;
+    padding: 16px;
+    gap: 10px;
   }
   .payroll-card-top {
     font-size: 13px;
