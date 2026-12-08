@@ -304,6 +304,38 @@ function Ledger({
         });
       };
       copyComputedStyles(target, clone);
+
+      // SVG foreignObject exports can taint the canvas when cloned CSS or
+      // media elements reference cross-origin resources. The payroll card is
+      // text/UI-only, so keep the capture self-contained and strip those URLs.
+      const captureElements = [clone, ...Array.from(clone.querySelectorAll("*"))];
+      for (const element of captureElements) {
+        const styled = element as HTMLElement;
+        for (let i = styled.style.length - 1; i >= 0; i -= 1) {
+          const property = styled.style.item(i);
+          const value = styled.style.getPropertyValue(property);
+          if (/url\\s*\\(/i.test(value) && !/url\\s*\\(\\s*["']?data:/i.test(value)) {
+            styled.style.removeProperty(property);
+          }
+        }
+        if (element instanceof HTMLImageElement) {
+          const source = element.getAttribute("src");
+          if (source && !source.startsWith("data:")) element.remove();
+        } else if (
+          element instanceof HTMLVideoElement ||
+          element instanceof HTMLCanvasElement ||
+          element instanceof HTMLIFrameElement
+        ) {
+          element.remove();
+        } else if (element instanceof SVGElement) {
+          for (const attribute of ["href", "xlink:href"]) {
+            const value = element.getAttribute(attribute);
+            if (value && !value.startsWith("#") && !value.startsWith("data:")) {
+              element.removeAttribute(attribute);
+            }
+          }
+        }
+      }
       clone.querySelector(".entry-section")?.remove();
       clone.querySelector(".save-image-control")?.remove();
       const width = Math.ceil(target.getBoundingClientRect().width);
