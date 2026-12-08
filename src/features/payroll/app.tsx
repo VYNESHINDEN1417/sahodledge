@@ -305,12 +305,14 @@ function Ledger({
       };
       copyComputedStyles(target, clone);
 
-      // SVG foreignObject exports can taint the canvas when cloned CSS or
-      // media elements reference cross-origin resources. The payroll card is
-      // text/UI-only, so keep the capture self-contained and strip those URLs.
+      // SVG foreignObject exports can taint the canvas when the document's
+      // remote DM Sans webfont is referenced while the SVG is decoded as an
+      // image. Use a local system font for this self-contained PNG snapshot.
+      // Also strip external media and CSS URL resources from the clone.
       const captureElements = [clone, ...Array.from(clone.querySelectorAll("*"))];
       for (const element of captureElements) {
         const styled = element as HTMLElement;
+        styled.style.setProperty("font-family", "Arial, Helvetica, sans-serif", "important");
         for (let i = styled.style.length - 1; i >= 0; i -= 1) {
           const property = styled.style.item(i);
           const value = styled.style.getPropertyValue(property);
