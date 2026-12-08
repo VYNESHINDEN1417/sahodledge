@@ -968,3 +968,20 @@ h2 {
   .home-view { padding-left: 40px; padding-right: 40px; }
   .home-view .main-content { padding-top: 18px; }
 }
+
+
+/* Save a clean dashboard image without including the shift-entry form. */
+.save-image-control {
+  width: 100%;
+  margin-top: 14px;
+  justify-content: center;
+}
+.home-view .save-image-control {
+  min-height: 40px;
+  height: 40px;
+  font-size: 12px;
+}
+.image-capture-mode .entry-section,
+.image-capture-mode .save-image-control {
+  display: none !important;
+}

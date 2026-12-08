@@ -182,6 +182,8 @@ function Ledger({
     run: () => Promise<void>;
   } | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const captureRef = useRef<HTMLElement>(null);
+  const [savingImage, setSavingImage] = useState(false);
   useEffect(() => {
     const timer = setInterval(() => setToday(manilaToday()), 60000);
     return () => clearInterval(timer);
@@ -276,6 +278,86 @@ function Ledger({
     else setLogin(false);
     setPending(false);
   };
+  const saveDashboardImage = async () => {
+    const target = captureRef.current;
+    if (!target || savingImage) return;
+    setSavingImage(true);
+    target.classList.add("image-capture-mode");
+    try {
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      const clone = target.cloneNode(true) as HTMLElement;
+      clone.querySelector(".entry-section")?.remove();
+      clone.querySelector(".save-image-control")?.remove();
+
+      const copyComputedStyles = (source: Element, destination: Element) => {
+        const computed = window.getComputedStyle(source);
+        for (let i = 0; i < computed.length; i += 1) {
+          const property = computed.item(i);
+          (destination as HTMLElement).style.setProperty(
+            property,
+            computed.getPropertyValue(property),
+            computed.getPropertyPriority(property),
+          );
+        }
+        const sourceChildren = Array.from(source.children);
+        const destinationChildren = Array.from(destination.children);
+        sourceChildren.forEach((child, index) => {
+          if (destinationChildren[index]) copyComputedStyles(child, destinationChildren[index]);
+        });
+      };
+      copyComputedStyles(target, clone);
+      const width = Math.ceil(target.getBoundingClientRect().width);
+      clone.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
+      clone.style.width = `${width}px`;
+      clone.style.height = "auto";
+      clone.style.maxHeight = "none";
+      clone.style.overflow = "visible";
+      clone.style.paddingBottom = "24px";
+      clone.style.background = getComputedStyle(document.body).backgroundColor || "#f8f8f8";
+
+      const height = Math.ceil(clone.scrollHeight);
+      const markup = new XMLSerializer().serializeToString(clone);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="${width * 2}" height="${height * 2}" viewBox="0 0 ${width} ${height}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">${markup}</div></foreignObject></svg>`;
+      const svgUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+      try {
+        const image = new Image();
+        await new Promise<void>((resolve, reject) => {
+          image.onload = () => resolve();
+          image.onerror = () => reject(new Error("Could not render the payroll image."));
+          image.src = svgUrl;
+        });
+        const canvas = document.createElement("canvas");
+        canvas.width = width * 2;
+        canvas.height = height * 2;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("Image export is not supported by this browser.");
+        context.scale(2, 2);
+        context.drawImage(image, 0, 0, width, height);
+        const png = await new Promise<Blob>((resolve, reject) => {
+          canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error("Could not create the PNG image."));
+          }, "image/png");
+        });
+        const pngUrl = URL.createObjectURL(png);
+        const link = document.createElement("a");
+        link.href = pngUrl;
+        link.download = `payroll-${today}.png`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(pngUrl);
+      } finally {
+        URL.revokeObjectURL(svgUrl);
+      }
+      setNotice("Payroll image saved.");
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : "Unable to save the payroll image.");
+    } finally {
+      target.classList.remove("image-capture-mode");
+      setSavingImage(false);
+    }
+  };
   const downloadBackup = () => {
     const blob = new Blob([JSON.stringify({ version: 1, settings, shifts }, null, 2)], {
       type: "application/json",
@@ -340,7 +422,7 @@ function Ledger({
     );
   return (
     <div className={`app-shell ${view === "home" ? "home-view" : ""}`}>
-      <main className="main-content">
+      <main className="main-content" ref={captureRef}>
         {view === "home" && (
           <>
             <div className="page-heading">
@@ -457,6 +539,17 @@ function Ledger({
               </div>
               <Breakdown shift={breakdown} date={date} settings={settings} />
             </section>
+            {shifts.length > 0 && (
+              <Button
+                variant="outline"
+                className="save-image-control"
+                onClick={saveDashboardImage}
+                disabled={savingImage}
+              >
+                <Download />
+                {savingImage ? "Preparing image…" : "Save image"}
+              </Button>
+            )}
           </>
         )}
         {view === "payrolls" && (
