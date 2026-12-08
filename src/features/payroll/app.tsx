@@ -286,8 +286,6 @@ function Ledger({
     try {
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
       const clone = target.cloneNode(true) as HTMLElement;
-      clone.querySelector(".entry-section")?.remove();
-      clone.querySelector(".save-image-control")?.remove();
 
       const copyComputedStyles = (source: Element, destination: Element) => {
         const computed = window.getComputedStyle(source);
@@ -306,6 +304,8 @@ function Ledger({
         });
       };
       copyComputedStyles(target, clone);
+      clone.querySelector(".entry-section")?.remove();
+      clone.querySelector(".save-image-control")?.remove();
       const width = Math.ceil(target.getBoundingClientRect().width);
       clone.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
       clone.style.width = `${width}px`;
@@ -326,13 +326,19 @@ function Ledger({
           image.onerror = () => reject(new Error("Could not render the payroll image."));
           image.src = svgUrl;
         });
+        // Keep the bitmap within mobile-browser canvas limits and avoid
+        // exhausting memory on phones with long payroll histories.
+        const scale = Math.min(
+          1,
+          8192 / Math.max(width, height),
+          Math.sqrt(16000000 / Math.max(1, width * height)),
+        );
         const canvas = document.createElement("canvas");
-        canvas.width = width * 2;
-        canvas.height = height * 2;
+        canvas.width = Math.max(1, Math.round(width * scale));
+        canvas.height = Math.max(1, Math.round(height * scale));
         const context = canvas.getContext("2d");
         if (!context) throw new Error("Image export is not supported by this browser.");
-        context.scale(2, 2);
-        context.drawImage(image, 0, 0, width, height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
         const png = await new Promise<Blob>((resolve, reject) => {
           canvas.toBlob((blob) => {
             if (blob) resolve(blob);
