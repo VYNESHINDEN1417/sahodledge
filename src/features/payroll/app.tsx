@@ -314,7 +314,7 @@ function Ledger({
         for (let i = styled.style.length - 1; i >= 0; i -= 1) {
           const property = styled.style.item(i);
           const value = styled.style.getPropertyValue(property);
-          if (/url\\s*\\(/i.test(value) && !/url\\s*\\(\\s*["']?data:/i.test(value)) {
+          if (/url\s*\(/i.test(value) && !/url\s*\(\s*["']?data:/i.test(value)) {
             styled.style.removeProperty(property);
           }
         }
