@@ -110,9 +110,6 @@ function PrivateLedger({ view, user }: { view: View; user: User }) {
 export function Loading() {
   return (
     <div className="loading-page">
-      <span className="brand-word">
-        PAY LEDGER<span className="brand-dot">.</span>
-      </span>
       <p>Loading your payroll…</p>
     </div>
   );
@@ -171,6 +168,7 @@ function Ledger({
   const [regular, setRegular] = useState(settings.daily_salary);
   const [note, setNote] = useState("");
   const [expanded, setExpanded] = useState(false);
+  const [completedOpen, setCompletedOpen] = useState(false);
   const [selected, setSelected] = useState<Shift | null>(null);
   const [editing, setEditing] = useState(false);
   const [period, setPeriod] = useState<string | null>(null);
@@ -341,24 +339,7 @@ function Ledger({
       </div>
     );
   return (
-    <div className="app-shell">
-      <header className="app-header">
-        <Link to="/" className="brand-word">
-          PAY LEDGER<span className="brand-dot">.</span>
-        </Link>
-        <div className="header-right">
-          <span className="status-dot" />
-          <span>{user ? "PRIVATE LEDGER" : "PERSONAL PAYROLL"}</span>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={user ? "Account" : "Sign in"}
-            onClick={() => setLogin(true)}
-          >
-            <ShieldCheck />
-          </Button>
-        </div>
-      </header>
+    <div className={`app-shell ${view === "home" ? "home-view" : ""}`}>
       <main className="main-content">
         {view === "home" && (
           <>
@@ -476,27 +457,6 @@ function Ledger({
               </div>
               <Breakdown shift={breakdown} date={date} settings={settings} />
             </section>
-            <section className="completed-section">
-              <div className="section-heading">
-                <h2>
-                  Completed shifts <span className="count">{current.length}</span>
-                </h2>
-                <Button
-                  variant="link"
-                  aria-label="Download current payroll PDF"
-                  size="icon"
-                  onClick={() => exportPDF(current)}
-                >
-                  <Download />
-                </Button>
-              </div>
-              {shiftList(current)}
-            </section>
-            <div className="end-note">
-              <ShieldCheck />{" "}
-              {user ? "Your records are privately saved" : "Your twelve supplied shifts are ready"}
-              <span>PHP · Asia/Manila</span>
-            </div>
           </>
         )}
         {view === "payrolls" && (
@@ -702,11 +662,30 @@ function Ledger({
               )}
             </section>
             <p className="settings-footer">
-              PAY LEDGER<span>Made for your working days.</span>
+
             </p>
           </>
         )}
       </main>
+      {view === "home" && (
+        <section className={`completed-dock ${completedOpen ? "completed-dock-open" : ""}`} aria-label="Completed shifts">
+          <Button variant="ghost" className="completed-dock-toggle" onClick={() => setCompletedOpen(!completedOpen)}>
+            <span>Completed shifts <span className="count">{current.length}</span></span>
+            <ChevronDown className={completedOpen ? "rotate-180" : ""} />
+          </Button>
+          {completedOpen && (
+            <div className="completed-dock-content">
+              <div className="section-heading">
+                <span>ACTIVE CUTOFF · {current.length} SHIFTS</span>
+                <Button variant="link" size="icon" aria-label="Download current payroll PDF" onClick={() => exportPDF(current)}>
+                  <Download />
+                </Button>
+              </div>
+              {shiftList(current)}
+            </div>
+          )}
+        </section>
+      )}
       <nav className="bottom-nav" aria-label="Main navigation">
         {(
           [
