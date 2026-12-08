@@ -811,3 +811,97 @@ h2 {
     animation: none !important;
   }
 }
+
+
+/* Compact, fixed-height home dashboard */
+.home-view {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(76px + env(safe-area-inset-bottom));
+}
+.home-view .app-header { display: none; }
+.home-view .main-content {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 13px;
+  display: flex;
+  flex-direction: column;
+}
+.home-view .page-heading { margin-bottom: 12px; }
+.home-view h1 { font-size: 22px; }
+.home-view .earnings-inner { padding: 15px 19px 16px; }
+.home-view .daily-amount,
+.home-view .accumulated-amount { font-size: clamp(27px, 8vw, 34px); margin-top: 4px; }
+.home-view .earnings-divider { margin: 10px 0; }
+.home-view .earnings-label { font-size: 9px; }
+.home-view .accumulated-label { font-size: 9px; }
+.home-view .cutoff-line { padding: 9px 1px 12px; }
+.home-view .entry-section { padding: 12px 13px 5px; }
+.home-view .time-entry { margin-top: 8px; }
+.home-view .time-entry input,
+.home-view .submit-shift { height: 42px; }
+.home-view .submit-shift { width: 44px; }
+.home-view .entry-options { height: 30px; }
+.home-view .breakdown-section { margin-top: 13px; }
+.home-view .section-heading { margin-bottom: 8px; }
+.home-view .breakdown-grid { padding: 11px 13px; gap: 9px 13px; }
+.home-view .breakdown-grid dt { font-size: 9px; }
+.home-view .breakdown-grid dd { font-size: 11px; }
+.home-view .breakdown-grid .breakdown-total { padding-top: 8px; }
+.home-view .breakdown-total dd { font-size: 14px; }
+.home-view .bottom-nav { padding-top: 8px; }
+.completed-dock {
+  position: fixed;
+  z-index: 29;
+  bottom: calc(66px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(100%, 720px);
+  padding: 0 18px;
+  pointer-events: none;
+}
+.completed-dock-toggle {
+  pointer-events: auto;
+  width: 100%;
+  height: 39px;
+  justify-content: space-between;
+  border: 1px solid var(--border);
+  border-radius: 10px 10px 0 0;
+  background: var(--card);
+  font-size: 11px;
+  padding: 0 13px;
+}
+.completed-dock-toggle > span { display: flex; align-items: center; gap: 5px; }
+.completed-dock-toggle svg { width: 15px; height: 15px; }
+.completed-dock-content {
+  pointer-events: auto;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  padding: 12px 13px 10px;
+  max-height: min(48dvh, 360px);
+  overflow-y: auto;
+}
+.completed-dock-content .section-heading > span { font-size: 9px; }
+.completed-dock-content .shift-list { gap: 4px; }
+.completed-dock-content .shift-date { gap: 3px; }
+.completed-dock-content .shift-date strong { font-size: 12px; }
+.completed-dock-content .shift-amount { font-size: 14px; }
+.completed-dock-content .empty-state { padding: 13px; }
+@media (max-height: 700px) {
+  .home-view .earnings-inner { padding: 11px 16px 12px; }
+  .home-view .daily-amount,
+  .home-view .accumulated-amount { font-size: 27px; }
+  .home-view .earnings-divider { margin: 7px 0; }
+  .home-view .cutoff-line { padding: 6px 1px 8px; }
+  .home-view .breakdown-section { margin-top: 9px; }
+}
+@media (min-width: 768px) {
+  .home-view { padding-left: 40px; padding-right: 40px; }
+  .home-view .main-content { padding-top: 18px; }
+}
