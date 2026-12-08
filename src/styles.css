@@ -501,7 +501,7 @@ h2 {
   width: 100%;
   max-width: 720px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   background: var(--background);
   border-top: 1px solid var(--border);
   padding: 12px 20px max(16px, env(safe-area-inset-bottom));
@@ -854,45 +854,6 @@ h2 {
 .home-view .breakdown-grid .breakdown-total { padding-top: 8px; }
 .home-view .breakdown-total dd { font-size: 14px; }
 .home-view .bottom-nav { padding-top: 8px; }
-.completed-dock {
-  position: fixed;
-  z-index: 29;
-  bottom: calc(66px + env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(100%, 720px);
-  padding: 0 18px;
-  pointer-events: none;
-}
-.completed-dock-toggle {
-  pointer-events: auto;
-  width: 100%;
-  height: 39px;
-  justify-content: space-between;
-  border: 1px solid var(--border);
-  border-radius: 10px 10px 0 0;
-  background: var(--card);
-  font-size: 11px;
-  padding: 0 13px;
-}
-.completed-dock-toggle > span { display: flex; align-items: center; gap: 5px; }
-.completed-dock-toggle svg { width: 15px; height: 15px; }
-.completed-dock-content {
-  pointer-events: auto;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-bottom: 0;
-  border-radius: 10px 10px 0 0;
-  padding: 12px 13px 10px;
-  max-height: min(48dvh, 360px);
-  overflow-y: auto;
-}
-.completed-dock-content .section-heading > span { font-size: 9px; }
-.completed-dock-content .shift-list { gap: 4px; }
-.completed-dock-content .shift-date { gap: 3px; }
-.completed-dock-content .shift-date strong { font-size: 12px; }
-.completed-dock-content .shift-amount { font-size: 14px; }
-.completed-dock-content .empty-state { padding: 13px; }
 @media (max-height: 700px) {
   .home-view .earnings-inner { padding: 11px 16px 12px; }
   .home-view .daily-amount,
