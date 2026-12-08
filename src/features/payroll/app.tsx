@@ -9,6 +9,7 @@ import {
   Plus,
   ChevronRight,
   ChevronDown,
+  ClipboardList,
   Download,
   CalendarDays,
   Clock3,
@@ -46,7 +47,7 @@ import {
   type Shift,
 } from "./domain";
 import { exportPDF } from "./pdf";
-export type View = "home" | "payrolls" | "settings";
+export type View = "home" | "payrolls" | "completed" | "settings";
 const privateQuery = (id: string) =>
   queryOptions({
     queryKey: ["ledger", id],
@@ -168,7 +169,6 @@ function Ledger({
   const [regular, setRegular] = useState(settings.daily_salary);
   const [note, setNote] = useState("");
   const [expanded, setExpanded] = useState(false);
-  const [completedOpen, setCompletedOpen] = useState(false);
   const [selected, setSelected] = useState<Shift | null>(null);
   const [editing, setEditing] = useState(false);
   const [period, setPeriod] = useState<string | null>(null);
@@ -521,6 +521,21 @@ function Ledger({
             )}
           </>
         )}
+        {view === "completed" && (
+          <>
+            <div className="page-heading">
+              <h1>Completed shifts</h1>
+              <Button variant="outline" onClick={() => exportPDF(current)}>
+                <Download />
+                Export PDF
+              </Button>
+            </div>
+            <p className="page-subtitle">
+              Active cutoff · {dateLabel(c.start, { month: "short", day: "numeric" })} – {dateLabel(c.end)}
+            </p>
+            {shiftList(current)}
+          </>
+        )}
         {view === "settings" && (
           <>
             <div className="page-heading">
@@ -667,30 +682,12 @@ function Ledger({
           </>
         )}
       </main>
-      {view === "home" && (
-        <section className={`completed-dock ${completedOpen ? "completed-dock-open" : ""}`} aria-label="Completed shifts">
-          <Button variant="ghost" className="completed-dock-toggle" onClick={() => setCompletedOpen(!completedOpen)}>
-            <span>Completed shifts <span className="count">{current.length}</span></span>
-            <ChevronDown className={completedOpen ? "rotate-180" : ""} />
-          </Button>
-          {completedOpen && (
-            <div className="completed-dock-content">
-              <div className="section-heading">
-                <span>ACTIVE CUTOFF · {current.length} SHIFTS</span>
-                <Button variant="link" size="icon" aria-label="Download current payroll PDF" onClick={() => exportPDF(current)}>
-                  <Download />
-                </Button>
-              </div>
-              {shiftList(current)}
-            </div>
-          )}
-        </section>
-      )}
       <nav className="bottom-nav" aria-label="Main navigation">
         {(
           [
             { to: "/", label: "Home", icon: Home, key: "home" },
             { to: "/payrolls", label: "Payrolls", icon: Wallet, key: "payrolls" },
+            { to: "/completed", label: "Completed", icon: ClipboardList, key: "completed" },
             { to: "/settings", label: "Settings", icon: SettingsIcon, key: "settings" },
           ] as const
         ).map((item) => (
