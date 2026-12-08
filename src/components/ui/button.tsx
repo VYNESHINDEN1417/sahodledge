@@ -16,6 +16,13 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        shift:
+          "bg-card text-card-foreground hover:bg-secondary w-full h-auto min-h-[78px] justify-between px-5 py-4 rounded-lg whitespace-normal",
+        payroll:
+          "bg-card text-card-foreground hover:bg-secondary w-full h-auto flex-col items-start gap-5 p-6 rounded-lg whitespace-normal text-left",
+        nav: "text-muted-foreground hover:text-primary flex-col h-12 gap-1.5 bg-transparent rounded-none",
+        google:
+          "bg-[var(--google-background)] text-[var(--google-foreground)] border border-[var(--google-border)] h-10 px-3 gap-2.5 hover:bg-secondary",
       },
       size: {
         default: "h-9 px-4 py-2",

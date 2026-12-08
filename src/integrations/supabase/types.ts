@@ -14,13 +14,105 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      payroll_seed: {
+        Row: {
+          date: string
+          note: string
+          overtime_rate: number
+          regular: number
+          regular_end: string
+          time_in: string
+          time_out: string
+        }
+        ComputedFields: never
+        Insert: {
+          date: string
+          note?: string
+          overtime_rate?: number
+          regular: number
+          regular_end?: string
+          time_in: string
+          time_out: string
+        }
+        Update: {
+          date?: string
+          note?: string
+          overtime_rate?: number
+          regular?: number
+          regular_end?: string
+          time_in?: string
+          time_out?: string
+        }
+        Relationships: []
+      }
+      payroll_settings: {
+        Row: {
+          daily_salary: number
+          overtime_rate: number
+          regular_end: string
+          time_format: string
+          time_in: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          daily_salary?: number
+          overtime_rate?: number
+          regular_end?: string
+          time_format?: string
+          time_in?: string
+          user_id: string
+        }
+        Update: {
+          daily_salary?: number
+          overtime_rate?: number
+          regular_end?: string
+          time_format?: string
+          time_in?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      payroll_shifts: {
+        Row: {
+          date: string
+          note: string
+          overtime_rate: number
+          regular: number
+          regular_end: string
+          time_in: string
+          time_out: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          date: string
+          note?: string
+          overtime_rate: number
+          regular: number
+          regular_end: string
+          time_in: string
+          time_out: string
+          user_id: string
+        }
+        Update: {
+          date?: string
+          note?: string
+          overtime_rate?: number
+          regular?: number
+          regular_end?: string
+          time_in?: string
+          time_out?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      restore_payroll: { Args: { payload: Json }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

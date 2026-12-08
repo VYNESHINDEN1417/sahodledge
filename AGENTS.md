@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Payroll architecture
+- Keep payroll calculations and validation in the browser-safe domain module and store the rates on each shift; default changes must never rewrite historical earnings.
+- Persist private payrolls with owner-scoped Cloud tables and atomic backup restoration; public seed records provide only the user-supplied initial preview, never a shared writable ledger.
+- Import the SQL seed once through the account-creation trigger; never seed records on page load or through public server functions.
+- Use separate Home, Payrolls, and Settings routes sharing the payroll feature and Query cache; URL navigation and payroll views remain consistent.
+- Generate actual PDF files client-side with jsPDF and AutoTable; use PHP currency text so the built-in PDF font renders amounts reliably.
