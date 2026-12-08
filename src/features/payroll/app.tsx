@@ -314,9 +314,19 @@ function Ledger({
       clone.style.overflow = "visible";
       clone.style.paddingBottom = "24px";
       clone.style.background = getComputedStyle(document.body).backgroundColor || "#f8f8f8";
+      // A detached clone reports zero scrollHeight in mobile browsers. Mount it
+      // off-screen (still participating in layout) before measuring/serializing.
+      clone.style.position = "absolute";
+      clone.style.left = "-100000px";
+      clone.style.top = "0";
+      clone.style.visibility = "hidden";
+      clone.style.pointerEvents = "none";
+      clone.style.zIndex = "-1";
+      document.body.appendChild(clone);
 
-      const height = Math.ceil(clone.scrollHeight);
+      const height = Math.ceil(clone.getBoundingClientRect().height || clone.scrollHeight);
       const markup = new XMLSerializer().serializeToString(clone);
+      clone.remove();
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="${width * 2}" height="${height * 2}" viewBox="0 0 ${width} ${height}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">${markup}</div></foreignObject></svg>`;
       const svgUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
       try {
@@ -352,7 +362,9 @@ function Ledger({
         document.body.appendChild(link);
         link.click();
         link.remove();
-        URL.revokeObjectURL(pngUrl);
+        // Android Chrome may not consume the download blob until after the
+        // click handler returns; revoking immediately can produce an empty file.
+        window.setTimeout(() => URL.revokeObjectURL(pngUrl), 30000);
       } finally {
         URL.revokeObjectURL(svgUrl);
       }
