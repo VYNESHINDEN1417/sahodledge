@@ -113,17 +113,24 @@ body.custom-background-image {
   background-color: #05050a;
   background-image: url("/4b0fbc1e8ee57b6092b2fed9ac6ffa2e.jpg");
 }
-body.custom-background-image .app-shell :not(.earnings-panel):not(.earnings-panel *):not(.entry-section):not(.entry-section *):not(.breakdown-grid):not(.breakdown-grid *):not(.payroll-list > button):not(.payroll-list > button *) {
+body.custom-background-image .app-shell :not(.earnings-panel):not(.earnings-panel *):not(.breakdown-grid):not(.breakdown-grid *):not(.entry-section):not(.entry-section *):not(.payroll-list > button):not(.payroll-list > button *) {
+  color: #171717;
+  text-shadow: none;
+}
+body.custom-background-image .app-shell .page-heading h1 {
   color: #fff;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 78%);
 }
 body.custom-background-image .earnings-panel,
-body.custom-background-image .earnings-panel * {
+body.custom-background-image .breakdown-grid {
+  box-shadow: 0 3px 12px rgb(0 0 0 / 18%);
+}
+body.custom-background-image .earnings-panel *,
+body.custom-background-image .breakdown-grid * {
   text-shadow: none;
 }
 body.custom-background-image .bottom-nav,
 body.custom-background-image .notice {
-  text-shadow: 0 1px 3px rgb(0 0 0 / 78%);
+  text-shadow: none;
 }
 @layer base {
   * {
