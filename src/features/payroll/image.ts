@@ -7,7 +7,8 @@ export type ReceiptData = {
   end: string;
   payday: string;
   shift: Shift | null;
-  timeFormat: string;\n  includeBackground?: boolean;
+  timeFormat: string;
+  includeBackground?: boolean;
 };
 const FONT = "Arial, Helvetica, sans-serif";
 function loadBackgroundImage() {
