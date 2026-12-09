@@ -81,12 +81,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Payroll Dashboard" },
+      { title: "Sahod Ledger" },
       {
         name: "description",
-        content: "Your daily earnings, overtime, and payroll cutoffs in one personal ledger.",
+        content: "Track your daily earnings, overtime, and payroll cutoffs with Sahod Ledger.",
       },
-      { property: "og:title", content: "Payroll Dashboard" },
+      { property: "og:title", content: "Sahod Ledger" },
       {
         property: "og:description",
         content: "Your daily earnings, overtime, and payroll cutoffs in one personal ledger.",
