@@ -153,11 +153,6 @@ body.custom-background-image .app-shell .settings-section select {
 /* Leave earnings and breakdown text colors entirely to their original rules. */
 body.custom-background-image .app-shell .earnings-panel,
 body.custom-background-image .app-shell .breakdown-grid {
-  /* Keep horizontal breathing room so the dashboard's overflow clipping
-     doesn't cut off the left and right edges of either panel shadow. */
-  width: calc(100% - 24px);
-  margin-inline: 12px;
-  box-sizing: border-box;
   box-shadow: 0 9px 28px rgb(0 0 0 / 42%), 0 3px 10px rgb(0 0 0 / 26%);
 }
 
@@ -995,7 +990,7 @@ h2 {
 .home-view .main-content {
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
   padding-top: 13px;
   display: flex;
   flex-direction: column;
