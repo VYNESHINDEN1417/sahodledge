@@ -25,6 +25,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { supabase } from "@/integrations/supabase/client";
 import {
   backupSchema,
+  defaults,
   calculate,
   cutoff,
   dateLabel,
@@ -52,13 +53,25 @@ const sharedLedgerQuery = queryOptions({
         .select("*")
         .eq("user_id", SINGLE_USER_ID)
         .order("date", { ascending: false }),
-      supabase.from("payroll_settings").select("*").eq("user_id", SINGLE_USER_ID).single(),
+      supabase.from("payroll_settings").select("*").eq("user_id", SINGLE_USER_ID).maybeSingle(),
     ]);
     if (shiftsResult.error) throw shiftsResult.error;
     if (settingsResult.error) throw settingsResult.error;
+
+    let settingsRow = settingsResult.data;
+    if (!settingsRow) {
+      const { data, error } = await supabase
+        .from("payroll_settings")
+        .upsert({ ...defaults, user_id: SINGLE_USER_ID }, { onConflict: "user_id" })
+        .select("*")
+        .single();
+      if (error) throw error;
+      settingsRow = data;
+    }
+
     return {
       shifts: shiftsResult.data.map((shift) => shiftSchema.parse(shift)),
-      settings: settingsSchema.parse(settingsResult.data),
+      settings: settingsSchema.parse(settingsRow),
     };
   },
 });
@@ -88,7 +101,7 @@ export function PayrollError({ error }: ErrorComponentProps) {
   return (
     <div className="loading-page">
       <h1>Payroll couldn’t load</h1>
-      <p>{error instanceof Error ? error.message : String(error)}</p>
+      <p>{error instanceof Error ? error.message : typeof error === "object" && error !== null && "message" in error ? String(error.message) : JSON.stringify(error)}</p>
       <Button onClick={() => router.invalidate()}>Try again</Button>
     </div>
   );
