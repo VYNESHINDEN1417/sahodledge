@@ -1,40 +1,66 @@
--- Preserve the original one-row-per-day table for older deployments while
--- introducing a multi-entry table for the upgraded ledger.
+-- Add an opt-in override for recording more than one shift per date.
 alter table public.payroll_settings
   add column if not exists multi_shift_enabled boolean not null default false;
 
-create table if not exists public.payroll_shift_entries (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null,
-  date date not null,
-  time_in text not null check (time_in ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
-  time_out text not null check (time_out ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$' and time_out >= time_in),
-  regular numeric not null check (regular >= 0),
-  overtime_rate numeric not null check (overtime_rate >= 0),
-  regular_end text not null check (regular_end ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
-  note text not null default '' check (char_length(note) <= 200),
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now(),
-  constraint payroll_shift_entries_user_date_time_in_key unique (user_id, date, time_in)
-);
+-- The original primary key allowed only one shift per date. Include time_in so
+-- distinct shifts can coexist while preventing duplicate start times.
+alter table public.payroll_shifts
+  drop constraint if exists payroll_shifts_pkey;
 
-alter table public.payroll_shift_entries enable row level security;
+alter table public.payroll_shifts
+  add constraint payroll_shifts_pkey primary key (user_id, date, time_in);
 
-create policy "Public access to single-user payroll shift entries"
-  on public.payroll_shift_entries
-  for all
-  to anon, authenticated
-  using (user_id = '00000000-0000-4000-8000-000000000001'::uuid)
-  with check (user_id = '00000000-0000-4000-8000-000000000001'::uuid);
+-- Enforce the default one-shift-per-day rule in the database as well as the UI.
+create or replace function public.enforce_payroll_daily_shift_limit()
+returns trigger
+language plpgsql
+set search_path to ''
+as $function$
+declare
+  v_multi_shift_enabled boolean := false;
+begin
+  if tg_op = 'INSERT' then
+    select coalesce(multi_shift_enabled, false)
+      into v_multi_shift_enabled
+      from public.payroll_settings
+      where user_id = new.user_id;
 
-grant select, insert, update, delete on public.payroll_shift_entries to anon, authenticated;
+    if not v_multi_shift_enabled and exists (
+      select 1
+      from public.payroll_shifts s
+      where s.user_id = new.user_id
+        and s.date = new.date
+    ) then
+      raise exception 'A shift is already recorded for this date. Enable multi-shift recording in Settings to add another.';
+    end if;
+  elsif tg_op = 'UPDATE' and new.date is distinct from old.date then
+    select coalesce(multi_shift_enabled, false)
+      into v_multi_shift_enabled
+      from public.payroll_settings
+      where user_id = new.user_id;
 
-insert into public.payroll_shift_entries
-  (user_id, date, time_in, time_out, regular, overtime_rate, regular_end, note, created_at, updated_at)
-select user_id, date, time_in, time_out, regular, overtime_rate, regular_end, note, created_at, updated_at
-from public.payroll_shifts
-on conflict (user_id, date, time_in) do nothing;
+    if not v_multi_shift_enabled and exists (
+      select 1
+      from public.payroll_shifts s
+      where s.user_id = new.user_id
+        and s.date = new.date
+        and not (s.date = old.date and s.time_in = old.time_in)
+    ) then
+      raise exception 'A shift is already recorded for this date. Enable multi-shift recording in Settings to add another.';
+    end if;
+  end if;
 
+  return new;
+end;
+$function$;
+
+drop trigger if exists enforce_payroll_daily_shift_limit on public.payroll_shifts;
+create trigger enforce_payroll_daily_shift_limit
+before insert or update of date on public.payroll_shifts
+for each row
+execute function public.enforce_payroll_daily_shift_limit();
+
+-- Keep backup/restore compatible with multiple same-day shifts and the override.
 create or replace function public.restore_payroll(payload jsonb)
 returns void
 language plpgsql
@@ -71,9 +97,9 @@ begin
     multi_shift_enabled = excluded.multi_shift_enabled,
     updated_at = now();
 
-  delete from public.payroll_shift_entries where user_id = v_user_id;
+  delete from public.payroll_shifts where user_id = v_user_id;
 
-  insert into public.payroll_shift_entries (
+  insert into public.payroll_shifts (
     user_id, date, time_in, time_out, regular, overtime_rate, regular_end, note
   )
   select
