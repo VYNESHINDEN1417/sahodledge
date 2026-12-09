@@ -147,6 +147,14 @@ body.custom-background-image .breakdown-grid .breakdown-total dt {
 body.custom-background-image .breakdown-grid .breakdown-total dd {
   color: var(--primary) !important;
 }
+/* Preserve light text on dark action/navigation surfaces over the custom background. */
+body.custom-background-image .app-shell .save-image-control,
+body.custom-background-image .app-shell .save-image-control *,
+body.custom-background-image .app-shell .bottom-nav span,
+body.custom-background-image .app-shell .bottom-nav button span,
+body.custom-background-image .app-shell .bottom-nav a span {
+  color: #fff !important;
+}
 /* Bottom navigation icons stay white in both active and inactive states. */
 /* Settings sits directly on the background, so its explanatory and field-label text stays black. Keep form controls and button surfaces on their original theme colors. */
 body.custom-background-image .settings-section,
