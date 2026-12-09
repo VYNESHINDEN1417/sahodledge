@@ -5,12 +5,12 @@ export const Route = createFileRoute("/completed")({
   loader: ({ context }) => context.queryClient.ensureQueryData(seedQuery),
   head: () => ({
     meta: [
-      { title: "Payroll — Completed Shifts" },
+      { title: "Sahod Ledger | Completed Shifts" },
       {
         name: "description",
         content: "Review completed shifts in your active payroll cutoff and export them as a PDF.",
       },
-      { property: "og:title", content: "Payroll — Completed Shifts" },
+      { property: "og:title", content: "Sahod Ledger | Completed Shifts" },
       {
         property: "og:description",
         content: "Your completed shifts for the active payroll cutoff.",
