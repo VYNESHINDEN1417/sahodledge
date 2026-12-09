@@ -24,3 +24,6 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Deploying elsewhere (Vercel, etc.)
+The app loads without any configuration, using built-in starting shifts. To enable Google sign-in and saving, set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in your host's environment variables and add your domain as an allowed sign-in redirect.

@@ -35,3 +35,5 @@ use the editor.
 - Import the SQL seed once through the account-creation trigger; never seed records on page load or through public server functions.
 - Use separate Home, Payrolls, and Settings routes sharing the payroll feature and Query cache; URL navigation and payroll views remain consistent.
 - Generate actual PDF files client-side with jsPDF and AutoTable; use PHP currency text so the built-in PDF font renders amounts reliably.
+- Draw the payroll PNG directly on a canvas in image.ts (header through pay breakdown only); DOM/foreignObject capture taints or blanks on mobile.
+- fetchSeed falls back to the built-in seed.ts copy when backend variables are missing or unreachable, so any host (e.g. Vercel) loads without config.

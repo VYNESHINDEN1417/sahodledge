@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from "react";
+import { downloadReceipt } from "./image";
 import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import type { User } from "@supabase/supabase-js";
@@ -279,134 +280,26 @@ function Ledger({
     setPending(false);
   };
   const saveDashboardImage = async () => {
-    const target = captureRef.current;
-    if (!target || savingImage) return;
+    if (savingImage) return;
     setSavingImage(true);
-    target.classList.add("image-capture-mode");
     try {
-      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-      const clone = target.cloneNode(true) as HTMLElement;
-
-      const copyComputedStyles = (source: Element, destination: Element) => {
-        const computed = window.getComputedStyle(source);
-        for (let i = 0; i < computed.length; i += 1) {
-          const property = computed.item(i);
-          (destination as HTMLElement).style.setProperty(
-            property,
-            computed.getPropertyValue(property),
-            computed.getPropertyPriority(property),
-          );
-        }
-        const sourceChildren = Array.from(source.children);
-        const destinationChildren = Array.from(destination.children);
-        sourceChildren.forEach((child, index) => {
-          if (destinationChildren[index]) copyComputedStyles(child, destinationChildren[index]);
-        });
-      };
-      copyComputedStyles(target, clone);
-
-      // SVG foreignObject exports can taint the canvas when the document's
-      // remote DM Sans webfont is referenced while the SVG is decoded as an
-      // image. Use a local system font for this self-contained PNG snapshot.
-      // Also strip external media and CSS URL resources from the clone.
-      const captureElements = [clone, ...Array.from(clone.querySelectorAll("*"))];
-      for (const element of captureElements) {
-        const styled = element as HTMLElement;
-        styled.style.setProperty("font-family", "Arial, Helvetica, sans-serif", "important");
-        for (let i = styled.style.length - 1; i >= 0; i -= 1) {
-          const property = styled.style.item(i);
-          const value = styled.style.getPropertyValue(property);
-          if (/url\s*\(/i.test(value) && !/url\s*\(\s*["']?data:/i.test(value)) {
-            styled.style.removeProperty(property);
-          }
-        }
-        if (element instanceof HTMLImageElement) {
-          const source = element.getAttribute("src");
-          if (source && !source.startsWith("data:")) element.remove();
-        } else if (
-          element instanceof HTMLVideoElement ||
-          element instanceof HTMLCanvasElement ||
-          element instanceof HTMLIFrameElement
-        ) {
-          element.remove();
-        } else if (element instanceof SVGElement) {
-          for (const attribute of ["href", "xlink:href"]) {
-            const value = element.getAttribute(attribute);
-            if (value && !value.startsWith("#") && !value.startsWith("data:")) {
-              element.removeAttribute(attribute);
-            }
-          }
-        }
-      }
-      clone.querySelector(".entry-section")?.remove();
-      clone.querySelector(".save-image-control")?.remove();
-      const width = Math.ceil(target.getBoundingClientRect().width);
-      clone.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
-      clone.style.width = `${width}px`;
-      clone.style.height = "auto";
-      clone.style.maxHeight = "none";
-      clone.style.overflow = "visible";
-      clone.style.paddingBottom = "24px";
-      clone.style.background = getComputedStyle(document.body).backgroundColor || "#f8f8f8";
-      // A detached clone reports zero scrollHeight in mobile browsers. Mount it
-      // off-screen (still participating in layout) before measuring/serializing.
-      clone.style.position = "absolute";
-      clone.style.left = "-100000px";
-      clone.style.top = "0";
-      clone.style.visibility = "hidden";
-      clone.style.pointerEvents = "none";
-      clone.style.zIndex = "-1";
-      document.body.appendChild(clone);
-
-      const height = Math.ceil(clone.getBoundingClientRect().height || clone.scrollHeight);
-      const markup = new XMLSerializer().serializeToString(clone);
-      clone.remove();
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="${width * 2}" height="${height * 2}" viewBox="0 0 ${width} ${height}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">${markup}</div></foreignObject></svg>`;
-      const svgUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
-      try {
-        const image = new Image();
-        await new Promise<void>((resolve, reject) => {
-          image.onload = () => resolve();
-          image.onerror = () => reject(new Error("Could not render the payroll image."));
-          image.src = svgUrl;
-        });
-        // Keep the bitmap within mobile-browser canvas limits and avoid
-        // exhausting memory on phones with long payroll histories.
-        const scale = Math.min(
-          1,
-          8192 / Math.max(width, height),
-          Math.sqrt(16000000 / Math.max(1, width * height)),
-        );
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(width * scale));
-        canvas.height = Math.max(1, Math.round(height * scale));
-        const context = canvas.getContext("2d");
-        if (!context) throw new Error("Image export is not supported by this browser.");
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        const png = await new Promise<Blob>((resolve, reject) => {
-          canvas.toBlob((blob) => {
-            if (blob) resolve(blob);
-            else reject(new Error("Could not create the PNG image."));
-          }, "image/png");
-        });
-        const pngUrl = URL.createObjectURL(png);
-        const link = document.createElement("a");
-        link.href = pngUrl;
-        link.download = `payroll-${today}.png`;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        // Android Chrome may not consume the download blob until after the
-        // click handler returns; revoking immediately can produce an empty file.
-        window.setTimeout(() => URL.revokeObjectURL(pngUrl), 30000);
-      } finally {
-        URL.revokeObjectURL(svgUrl);
-      }
+      await downloadReceipt(
+        {
+          todayTotal: todayShift ? calculate(todayShift).total : 0,
+          accumulated: sum(current),
+          accumulatedDate: latest?.date ?? today,
+          start: c.start,
+          end: c.end,
+          payday: c.payday,
+          shift: breakdown,
+          timeFormat: settings.time_format,
+        },
+        `payroll-${today}.png`,
+      );
       setNotice("Payroll image saved.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Unable to save the payroll image.");
     } finally {
-      target.classList.remove("image-capture-mode");
       setSavingImage(false);
     }
   };
@@ -676,7 +569,8 @@ function Ledger({
               </Button>
             </div>
             <p className="page-subtitle">
-              Active cutoff · {dateLabel(c.start, { month: "short", day: "numeric" })} – {dateLabel(c.end)}
+              Active cutoff · {dateLabel(c.start, { month: "short", day: "numeric" })} –{" "}
+              {dateLabel(c.end)}
             </p>
             {shiftList(current)}
           </>
@@ -821,9 +715,7 @@ function Ledger({
                 </Button>
               )}
             </section>
-            <p className="settings-footer">
-
-            </p>
+            <p className="settings-footer"></p>
           </>
         )}
       </main>
