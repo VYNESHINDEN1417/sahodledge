@@ -169,8 +169,8 @@ function Ledger({
   const captureRef = useRef<HTMLElement>(null);
   const [savingImage, setSavingImage] = useState(false);
   const [backgroundMode, setBackgroundMode] = useState<"image" | "black">(() => {
-    if (typeof window === "undefined") return "image";
-    return window.localStorage.getItem("sahod-ledger-background") === "black" ? "black" : "image";
+    if (typeof window === "undefined") return "black";
+    return window.localStorage.getItem("sahod-ledger-background") === "image" ? "image" : "black";
   });
   useEffect(() => {
     document.body.classList.toggle("custom-background-image", backgroundMode === "image");
