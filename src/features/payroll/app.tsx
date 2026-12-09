@@ -594,7 +594,6 @@ function Ledger({
           <>
             <div className="page-heading">
               <h1>Settings</h1>
-              <span className="muted-label">PHP · MANILA</span>
             </div>
             <section className="settings-section">
               <h2>Appearance</h2>
