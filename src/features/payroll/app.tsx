@@ -387,10 +387,6 @@ function Ledger({
           <>
             <div className="page-heading">
               <h1>Payroll</h1>
-              <span className="active-badge">
-                <span />
-                ACTIVE CUTOFF
-              </span>
             </div>
             <section className="earnings-panel" aria-label="Earnings">
               <div className="earnings-inner">
