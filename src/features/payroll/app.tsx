@@ -49,7 +49,7 @@ const sharedLedgerQuery = queryOptions({
   queryFn: async () => {
     const [shiftsResult, settingsResult] = await Promise.all([
       supabase
-        .from("payroll_shift_entries")
+        .from("payroll_shifts")
         .select("*")
         .eq("user_id", SINGLE_USER_ID)
         .order("date", { ascending: false })
@@ -186,7 +186,7 @@ function Ledger({
     await mutate(async () => {
       if (editing && selected) {
         const { error } = await supabase
-          .from("payroll_shift_entries")
+          .from("payroll_shifts")
           .update(s)
           .eq("user_id", user.id)
           .eq("date", selected.date)
@@ -194,7 +194,7 @@ function Ledger({
         if (error) throw error;
       } else {
         const { error } = await supabase
-          .from("payroll_shift_entries")
+          .from("payroll_shifts")
           .insert({ ...s, user_id: user.id });
         if (error) throw error;
       }
@@ -786,7 +786,7 @@ function Ledger({
                       run: async () => {
                               await mutate(async () => {
                           const { error } = await supabase
-                            .from("payroll_shift_entries")
+                            .from("payroll_shifts")
                             .delete()
                             .eq("user_id", user.id)
                             .eq("date", s.date)
