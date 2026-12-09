@@ -492,9 +492,6 @@ function Ledger({
                 )}
               </section>
             )}
-            {!recordingWindowOpen && (
-              <p className="shift-window-note">Shift recording opens at 3:00 PM.</p>
-            )}
             <section className={`breakdown-section ${activeShift && !settings.multi_shift_enabled ? "breakdown-section-raised" : ""}`}>
               <div className="section-heading">
                 <h2>Pay breakdown</h2>
