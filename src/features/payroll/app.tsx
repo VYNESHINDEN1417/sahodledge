@@ -49,10 +49,11 @@ const sharedLedgerQuery = queryOptions({
   queryFn: async () => {
     const [shiftsResult, settingsResult] = await Promise.all([
       supabase
-        .from("payroll_shifts")
+        .from("payroll_shift_entries")
         .select("*")
         .eq("user_id", SINGLE_USER_ID)
-        .order("date", { ascending: false }),
+        .order("date", { ascending: false })
+        .order("time_in", { ascending: false }),
       supabase.from("payroll_settings").select("*").eq("user_id", SINGLE_USER_ID).maybeSingle(),
     ]);
     if (shiftsResult.error) throw shiftsResult.error;
@@ -152,7 +153,8 @@ function Ledger({
   const current = inCutoff(shifts, today);
   const c = cutoff(today);
   const latest = current[0];
-  const todayShift = shifts.find((s) => s.date === today);
+  const todayShifts = shifts.filter((s) => s.date === today);
+  const todayShift = todayShifts[0];
   const activeShift = shifts.find((s) => s.date === date);
   const otTime = parseTime(timeOut);
   const preview =
@@ -183,12 +185,22 @@ function Ledger({
   const requireUser = () => true;
   const saveShift = async (s: Shift) => {
     await mutate(async () => {
+      if (editing && selected) {
+        const { error: deleteError } = await supabase
+          .from("payroll_shift_entries")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("date", selected.date)
+          .eq("time_in", selected.time_in);
+        if (deleteError) throw deleteError;
+      }
       const { error } = await supabase
-        .from("payroll_shifts")
-        .upsert({ ...s, user_id: user.id }, { onConflict: "user_id,date" });
+        .from("payroll_shift_entries")
+        .upsert({ ...s, user_id: user.id }, { onConflict: "user_id,date,time_in" });
       if (error) throw error;
       setTimeOut("");
       setSelected(null);
+      setEditing(false);
     }, "Shift saved.");
   };
   const submit = () => {
@@ -202,13 +214,21 @@ function Ledger({
       setNotice(result.error.issues[0]?.message ?? "Check your shift.");
       return;
     }
-    if (activeShift)
-      setConfirm({
-        title: "Replace this shift?",
-        description: `A shift is already recorded for ${dateLabel(date)}. Its earnings will be recalculated.`,
-        run: () => saveShift(result.data),
-      });
-    else void saveShift(result.data);
+    const duplicateStart = shifts.some(
+      (s) =>
+        s.date === date &&
+        s.time_in === timeIn &&
+        (!editing || !selected || s.date !== selected.date || s.time_in !== selected.time_in),
+    );
+    if (duplicateStart) {
+      setNotice("A shift with this time-in is already recorded for this date.");
+      return;
+    }
+    if (activeShift && !settings.multi_shift_enabled && !editing) {
+      setNotice("A shift is already recorded for this date. Enable multi-shift recording in Settings to add another.");
+      return;
+    }
+    void saveShift(result.data);
   };
   const edit = (s: Shift) => {
     setDate(s.date);
@@ -226,7 +246,7 @@ function Ledger({
     try {
       await downloadReceipt(
         {
-          todayTotal: todayShift ? calculate(todayShift).total : 0,
+          todayTotal: sum(todayShifts),
           accumulated: sum(current),
           accumulatedDate: latest?.date ?? today,
           start: c.start,
@@ -277,7 +297,7 @@ function Ledger({
       <div className="shift-list">
         {list.map((s) => (
           <Button
-            key={s.date}
+            key={`${s.date}-${s.time_in}`}
             variant="shift"
             onClick={() => {
               setEditing(false);
@@ -320,9 +340,7 @@ function Ledger({
             <section className="earnings-panel" aria-label="Earnings">
               <div className="earnings-inner">
                 <p className="earnings-label">TODAY’S EARNINGS</p>
-                <div className="daily-amount">
-                  {money(todayShift ? calculate(todayShift).total : 0)}
-                </div>
+                <div className="daily-amount">{money(sum(todayShifts))}</div>
                 <div className="earnings-divider" />
                 <p className="accumulated-label">
                   OVERALL ACCUMULATED{" "}
@@ -344,8 +362,8 @@ function Ledger({
               </span>
             </div>
             <section className="entry-section">
-              <div className="section-eyebrow">RECORD A SHIFT</div>
-              <div className="time-entry">
+              <div className="section-eyebrow">{activeShift && !settings.multi_shift_enabled ? "SHIFT ALREADY RECORDED" : "RECORD A SHIFT"}</div>
+              {(!activeShift || settings.multi_shift_enabled) ? <div className="time-entry">
                 <Clock3 />
                 <input
                   aria-label="Time out"
@@ -365,7 +383,7 @@ function Ledger({
                 >
                   <Plus />
                 </Button>
-              </div>
+              </div> : <p className="shift-limit-note">A shift is already saved for this date. Change the date below or enable Multi-shift recording in Settings to add another.</p>}
               <Button
                 variant="ghost"
                 className="entry-options"
@@ -589,6 +607,17 @@ function Ledger({
                     <option value="24">24-hour (07:00)</option>
                   </select>
                 </label>
+                <label className="setting-toggle">
+                  <input
+                    type="checkbox"
+                    checked={draft.multi_shift_enabled}
+                    onChange={(e) => setDraft({ ...draft, multi_shift_enabled: e.target.checked })}
+                  />
+                  <span className="setting-toggle-copy">
+                    <strong>Multi-shift recording</strong>
+                    <small>Allow more than one shift on the same date. When off, the add-shift bar disappears after the first saved shift.</small>
+                  </span>
+                </label>
                 <Button type="submit" disabled={pending}>
                   <Check />
                   Save settings
@@ -757,10 +786,11 @@ function Ledger({
                       run: async () => {
                               await mutate(async () => {
                           const { error } = await supabase
-                            .from("payroll_shifts")
+                            .from("payroll_shift_entries")
                             .delete()
                             .eq("user_id", user.id)
-                            .eq("date", s.date);
+                            .eq("date", s.date)
+                            .eq("time_in", s.time_in);
                           if (error) throw error;
                           setSelected(null);
                         }, "Shift deleted.");
