@@ -315,7 +315,7 @@ function Ledger({
         },
       });
     } catch {
-      setNotice("Invalid backup. Select a Pay Ledger JSON backup with unique, valid shifts.");
+      setNotice("Invalid backup. Select a Sahod Ledger JSON backup with unique, valid shifts.");
     }
   };
   const shiftList = (list: Shift[]) =>
@@ -890,7 +890,7 @@ function Breakdown({
   const overtimeMinutes = calculations.reduce((value, item) => value + item.overtimeMinutes, 0);
   const duration = items.length
     ? `${Math.floor(overtimeMinutes / 60)}h ${overtimeMinutes % 60}m`
-    : "—";
+    : "-";
   const firstShift = items[0] ?? null;
   return (
     <dl className="breakdown-grid">
@@ -913,12 +913,12 @@ function Breakdown({
             ? "Multiple shifts"
             : firstShift
               ? timeLabel(firstShift.time_out, settings.time_format)
-              : "—"}
+              : "-"}
         </dd>
       </div>
       <div>
         <dt>Regular salary</dt>
-        <dd>{items.length ? money(regularTotal) : "—"}</dd>
+        <dd>{items.length ? money(regularTotal) : "-"}</dd>
       </div>
       <div>
         <dt>Overtime duration</dt>
@@ -926,7 +926,7 @@ function Breakdown({
       </div>
       <div>
         <dt>Overtime earnings</dt>
-        <dd>{items.length ? money(overtimeTotal) : "—"}</dd>
+        <dd>{items.length ? money(overtimeTotal) : "-"}</dd>
       </div>
       <div className="breakdown-total">
         <dt>{date === manilaToday() ? "Today's total" : "Daily total"}</dt>
