@@ -16,7 +16,7 @@ function loadBackgroundImage() {
     const image = new Image();
     image.onload = () => resolve(image);
     image.onerror = () => reject(new Error("Could not load the Sahod Ledger background image."));
-    image.src = "/1955d7af53f652192e4713107c87e72e.jpg";
+    image.src = "/4b0fbc1e8ee57b6092b2fed9ac6ffa2e.jpg";
   });
 }
 function drawText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number) {
