@@ -133,6 +133,24 @@ body.custom-background-image .earnings-panel *,
 body.custom-background-image .breakdown-grid * {
   text-shadow: 0 1px 3px rgb(0 0 0 / 24%);
 }
+/* Keep the dark Pay Breakdown card's original light text colors. */
+body.custom-background-image .breakdown-grid dt {
+  color: var(--muted-foreground) !important;
+}
+body.custom-background-image .breakdown-grid dd {
+  color: var(--foreground) !important;
+}
+body.custom-background-image .breakdown-grid .breakdown-total dt {
+  color: var(--foreground) !important;
+}
+body.custom-background-image .breakdown-grid .breakdown-total dd {
+  color: var(--primary) !important;
+}
+/* Bottom navigation icons stay white in both active and inactive states. */
+body.custom-background-image .bottom-nav svg {
+  color: #fff !important;
+  stroke: #fff !important;
+}
 body.custom-background-image .bottom-nav,
 body.custom-background-image .notice {
   text-shadow: 0 1px 3px rgb(0 0 0 / 28%);
