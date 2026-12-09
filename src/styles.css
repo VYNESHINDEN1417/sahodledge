@@ -1035,3 +1035,12 @@ h2 {
 .breakdown-section-raised {
   margin-top: 8px;
 }
+
+
+.shift-window-note {
+  margin: 12px 0;
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
