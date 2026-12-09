@@ -65,7 +65,7 @@ export async function drawReceipt(d: ReceiptData) {
   if (!ctx) throw new Error("Image export is not supported by this browser.");
   ctx.scale(scale, scale);
   const background = await loadBackgroundImage();
-  const imageScale = Math.max(canvas.width / background.naturalWidth, canvas.height / background.naturalHeight);
+  const imageScale = Math.max(W / background.naturalWidth, H / background.naturalHeight);
   const imageWidth = background.naturalWidth * imageScale;
   const imageHeight = background.naturalHeight * imageScale;
   ctx.drawImage(
