@@ -113,62 +113,57 @@ body.custom-background-image {
   background-color: #05050a;
   background-image: url("/4b0fbc1e8ee57b6092b2fed9ac6ffa2e.jpg");
 }
-/* Make every text element outside the app's panels black on the custom background. */
-body.custom-background-image .app-shell *:not(.earnings-panel):not(.earnings-panel *):not(.breakdown-grid):not(.breakdown-grid *):not(.entry-section):not(.entry-section *):not(.settings-section):not(.settings-section *):not(.payroll-list > button):not(.payroll-list > button *) {
-  color: #000 !important;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 28%);
+
+/*
+ * Custom-background text colors.
+ * Keep panel contents on their original design-system colors. Only elements
+ * sitting directly on the wallpaper receive the dark-text treatment.
+ */
+body.custom-background-image .app-shell .page-heading h1,
+body.custom-background-image .app-shell .cutoff-line,
+body.custom-background-image .app-shell .cutoff-line strong,
+body.custom-background-image .app-shell .section-heading h2,
+body.custom-background-image .app-shell .section-heading > span,
+body.custom-background-image .app-shell .page-subtitle,
+body.custom-background-image .app-shell .end-note,
+body.custom-background-image .app-shell .history-summary,
+body.custom-background-image .app-shell .payroll-detail-heading p,
+body.custom-background-image .app-shell .settings-section,
+body.custom-background-image .app-shell .settings-section h2,
+body.custom-background-image .app-shell .settings-section label,
+body.custom-background-image .app-shell .settings-section .muted-label,
+body.custom-background-image .app-shell .settings-section .page-subtitle,
+body.custom-background-image .app-shell .settings-footer {
+  color: #000;
+  text-shadow: 0 1px 3px rgb(255 255 255 / 65%);
 }
-/* The Payroll heading is the one intentional white-text exception. */
-/* Keep the home Payroll title white; the broad background rule intentionally makes other outside-panel text black. */
-body.custom-background-image .app-shell.home-view .page-heading h1:not(#never-match):not(#never-match):not(#never-match) {
-  color: #fff !important;
-}
-body.custom-background-image .app-shell .home-view .page-heading h1 {
+
+/* The home-screen Payroll heading is intentionally white. */
+body.custom-background-image .app-shell.home-view .page-heading h1 {
   color: #fff;
+  text-shadow: 0 1px 3px rgb(255 255 255 / 65%);
 }
-body.custom-background-image .earnings-panel,
-body.custom-background-image .breakdown-grid {
-  box-shadow: 0 9px 28px rgb(0 0 0 / 38%), 0 3px 9px rgb(0 0 0 / 22%);
+
+/* Inputs and controls retain their own foreground/background colors. */
+body.custom-background-image .app-shell .settings-section input,
+body.custom-background-image .app-shell .settings-section select {
+  color: var(--foreground);
 }
-body.custom-background-image .earnings-panel *,
-body.custom-background-image .breakdown-grid * {
-  text-shadow: 0 1px 3px rgb(0 0 0 / 24%);
+
+/* Leave earnings and breakdown text colors entirely to their original rules. */
+body.custom-background-image .app-shell .earnings-panel,
+body.custom-background-image .app-shell .breakdown-grid {
+  box-shadow: 0 9px 28px rgb(0 0 0 / 42%), 0 3px 10px rgb(0 0 0 / 26%);
 }
-/* Keep the dark Pay Breakdown card's original light text colors. */
-body.custom-background-image .breakdown-grid dt {
-  color: var(--muted-foreground) !important;
-}
-body.custom-background-image .breakdown-grid dd {
-  color: var(--foreground) !important;
-}
-body.custom-background-image .breakdown-grid .breakdown-total dt {
-  color: var(--foreground) !important;
-}
-body.custom-background-image .breakdown-grid .breakdown-total dd {
-  color: var(--primary) !important;
-}
-/* Preserve light text on dark action/navigation surfaces over the custom background. */
+
+/* Dark action/navigation surfaces keep white labels and icons. */
 body.custom-background-image .app-shell .save-image-control,
 body.custom-background-image .app-shell .save-image-control *,
-body.custom-background-image .app-shell .bottom-nav span,
-body.custom-background-image .app-shell .bottom-nav button span,
-body.custom-background-image .app-shell .bottom-nav a span {
-  color: #fff !important;
-}
-/* Bottom navigation icons stay white in both active and inactive states. */
-/* Settings sits directly on the background, so its explanatory and field-label text stays black. Keep form controls and button surfaces on their original theme colors. */
-body.custom-background-image .settings-section,
-body.custom-background-image .settings-section :not(input):not(select):not(button):not(button *) {
-  color: #000 !important;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 28%);
-}
-body.custom-background-image .bottom-nav svg {
-  color: #fff !important;
-  stroke: #fff !important;
-}
-body.custom-background-image .bottom-nav,
-body.custom-background-image .notice {
-  text-shadow: 0 1px 3px rgb(0 0 0 / 28%);
+body.custom-background-image .app-shell .bottom-nav,
+body.custom-background-image .app-shell .bottom-nav *,
+body.custom-background-image .app-shell .bottom-nav svg {
+  color: #fff;
+  stroke: #fff;
 }
 @layer base {
   * {
