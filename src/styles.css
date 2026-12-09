@@ -1026,3 +1026,12 @@ h2 {
   font-size: 11px;
   line-height: 1.5;
 }
+
+
+/* Keep today's pay breakdown close to the earnings summary when entry is locked. */
+.cutoff-line-compact {
+  padding-bottom: 4px;
+}
+.breakdown-section-raised {
+  margin-top: 8px;
+}
