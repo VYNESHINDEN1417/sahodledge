@@ -111,12 +111,59 @@
 }
 body.custom-background-image {
   background-color: #05050a;
-  background-image: url("/1955d7af53f652192e4713107c87e72e.jpg");
+  background-image: url("/4b0fbc1e8ee57b6092b2fed9ac6ffa2e.jpg");
 }
-body.custom-background-image .app-shell,
-body.custom-background-image .bottom-nav,
-body.custom-background-image .notice {
-  text-shadow: 0 1px 3px rgb(0 0 0 / 78%);
+
+/*
+ * Custom-background text colors.
+ * Keep panel contents on their original design-system colors. Only elements
+ * sitting directly on the wallpaper receive the dark-text treatment.
+ */
+body.custom-background-image .app-shell .page-heading h1,
+body.custom-background-image .app-shell .cutoff-line,
+body.custom-background-image .app-shell .cutoff-line strong,
+body.custom-background-image .app-shell .section-heading h2,
+body.custom-background-image .app-shell .section-heading > span,
+body.custom-background-image .app-shell .page-subtitle,
+body.custom-background-image .app-shell .end-note,
+body.custom-background-image .app-shell .history-summary,
+body.custom-background-image .app-shell .payroll-detail-heading p,
+body.custom-background-image .app-shell .settings-section,
+body.custom-background-image .app-shell .settings-section h2,
+body.custom-background-image .app-shell .settings-section label,
+body.custom-background-image .app-shell .settings-section .muted-label,
+body.custom-background-image .app-shell .settings-section .page-subtitle,
+body.custom-background-image .app-shell .settings-footer {
+  color: #000;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 65%);
+}
+
+/* The home-screen Payroll heading is intentionally white. */
+body.custom-background-image .app-shell.home-view .page-heading h1 {
+  color: #fff;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 65%);
+}
+
+/* Inputs and controls retain their own foreground/background colors. */
+body.custom-background-image .app-shell .settings-section input,
+body.custom-background-image .app-shell .settings-section select {
+  color: var(--foreground);
+}
+
+/* Leave earnings and breakdown text colors entirely to their original rules. */
+body.custom-background-image .app-shell .earnings-panel,
+body.custom-background-image .app-shell .breakdown-grid {
+  box-shadow: 0 9px 28px rgb(0 0 0 / 42%), 0 3px 10px rgb(0 0 0 / 26%);
+}
+
+/* Dark action/navigation surfaces keep white labels and icons. */
+body.custom-background-image .app-shell .save-image-control,
+body.custom-background-image .app-shell .save-image-control *,
+body.custom-background-image .app-shell .bottom-nav,
+body.custom-background-image .app-shell .bottom-nav *,
+body.custom-background-image .app-shell .bottom-nav svg {
+  color: #fff;
+  stroke: #fff;
 }
 @layer base {
   * {
@@ -943,7 +990,7 @@ h2 {
 .home-view .main-content {
   flex: 1;
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
   padding-top: 13px;
   display: flex;
   flex-direction: column;

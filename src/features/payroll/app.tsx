@@ -306,9 +306,12 @@ function Ledger({
           start: c.start,
           end: c.end,
           payday: c.payday,
-          shift: breakdown,
+          date,
+          shifts: preview ? [preview] : date === today ? todayShifts : activeShift ? [activeShift] : [],
+          defaultTimeIn: settings.time_in,
           timeFormat: settings.time_format,
           includeBackground: backgroundMode === "image",
+          breakdownLabel: date === today ? "Today's breakdown" : breakdown ? "Shift details" : "Today",
         },
         `payroll-${today}.png`,
       );
@@ -387,10 +390,6 @@ function Ledger({
           <>
             <div className="page-heading">
               <h1>Payroll</h1>
-              <span className="active-badge">
-                <span />
-                ACTIVE CUTOFF
-              </span>
             </div>
             <section className="earnings-panel" aria-label="Earnings">
               <div className="earnings-inner">
@@ -491,9 +490,6 @@ function Ledger({
                   </div>
                 )}
               </section>
-            )}
-            {!recordingWindowOpen && (
-              <p className="shift-window-note">Shift recording opens at 3:00 PM.</p>
             )}
             <section className={`breakdown-section ${activeShift && !settings.multi_shift_enabled ? "breakdown-section-raised" : ""}`}>
               <div className="section-heading">
@@ -601,7 +597,6 @@ function Ledger({
           <>
             <div className="page-heading">
               <h1>Settings</h1>
-              <span className="muted-label">PHP · MANILA</span>
             </div>
             <section className="settings-section">
               <h2>Appearance</h2>
