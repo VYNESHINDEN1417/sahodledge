@@ -44,6 +44,17 @@ import {
 import { exportPDF } from "./pdf";
 export type View = "home" | "payrolls" | "completed" | "settings";
 const SINGLE_USER_ID = "00000000-0000-4000-8000-000000000001";
+function manilaClockMinutes() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Manila",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const hour = Number(parts.find((part) => part.type === "hour")?.value ?? 0);
+  const minute = Number(parts.find((part) => part.type === "minute")?.value ?? 0);
+  return hour * 60 + minute;
+}
 const sharedLedgerQuery = queryOptions({
   queryKey: ["ledger", SINGLE_USER_ID],
   queryFn: async () => {
@@ -123,6 +134,7 @@ function Ledger({
 }) {
   const qc = useQueryClient();
   const [today, setToday] = useState(manilaToday);
+  const [clockMinutes, setClockMinutes] = useState(manilaClockMinutes);
   const [date, setDate] = useState(today);
   const [timeIn, setTimeIn] = useState(settings.time_in);
   const [timeOut, setTimeOut] = useState("");
@@ -144,7 +156,10 @@ function Ledger({
   const captureRef = useRef<HTMLElement>(null);
   const [savingImage, setSavingImage] = useState(false);
   useEffect(() => {
-    const timer = setInterval(() => setToday(manilaToday()), 60000);
+    const timer = setInterval(() => {
+      setToday(manilaToday());
+      setClockMinutes(manilaClockMinutes());
+    }, 15000);
     return () => clearInterval(timer);
   }, []);
   useEffect(() => {
@@ -155,6 +170,8 @@ function Ledger({
   const latest = current[0];
   const todayShifts = shifts.filter((s) => s.date === today);
   const activeShift = shifts.find((s) => s.date === date);
+  const recordingWindowOpen = clockMinutes >= 15 * 60;
+  const canRecordShift = recordingWindowOpen && (!activeShift || settings.multi_shift_enabled);
   const otTime = parseTime(timeOut);
   const preview =
     otTime && otTime >= timeIn
@@ -204,6 +221,10 @@ function Ledger({
     }, "Shift saved.");
   };
   const submit = () => {
+    if (!recordingWindowOpen) {
+      setNotice("Shift recording opens at 3:00 PM Manila time.");
+      return;
+    }
     if (!requireUser()) return;
     if (!preview) {
       setNotice("Enter a valid time out, for example 5:30 PM.");
@@ -361,7 +382,7 @@ function Ledger({
                 Payday <strong>{dateLabel(c.payday, { month: "short", day: "numeric" })}</strong>
               </span>
             </div>
-            {(!activeShift || settings.multi_shift_enabled) && (
+            {canRecordShift && (
               <section className="entry-section">
                 <div className="section-eyebrow">RECORD A SHIFT</div>
                 <div className="time-entry">
@@ -436,6 +457,9 @@ function Ledger({
                   </div>
                 )}
               </section>
+            )}
+            {!recordingWindowOpen && (
+              <p className="shift-window-note">Shift recording opens at 3:00 PM.</p>
             )}
             <section className={`breakdown-section ${activeShift && !settings.multi_shift_enabled ? "breakdown-section-raised" : ""}`}>
               <div className="section-heading">
