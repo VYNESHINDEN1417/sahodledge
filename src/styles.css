@@ -118,8 +118,8 @@ body.custom-background-image .app-shell :not(.earnings-panel):not(.earnings-pane
   text-shadow: 0 1px 3px rgb(0 0 0 / 28%);
 }
 body.custom-background-image .app-shell .page-heading h1 {
-  color: inherit;
-  text-shadow: 0 1px 3px rgb(0 0 0 / 28%);
+  color: #fff !important;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 45%);
 }
 body.custom-background-image .earnings-panel,
 body.custom-background-image .breakdown-grid {
