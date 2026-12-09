@@ -147,6 +147,12 @@ body.custom-background-image .breakdown-grid .breakdown-total dd {
   color: var(--primary) !important;
 }
 /* Bottom navigation icons stay white in both active and inactive states. */
+/* Settings sits directly on the background, so its explanatory and field-label text stays black. Keep form controls and button surfaces on their original theme colors. */
+body.custom-background-image .settings-section,
+body.custom-background-image .settings-section :not(input):not(select):not(button):not(button *) {
+  color: #000 !important;
+  text-shadow: 0 1px 3px rgb(0 0 0 / 28%);
+}
 body.custom-background-image .bottom-nav svg {
   color: #fff !important;
   stroke: #fff !important;
