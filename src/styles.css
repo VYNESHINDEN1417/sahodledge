@@ -985,3 +985,44 @@ h2 {
 .image-capture-mode .save-image-control {
   display: none !important;
 }
+
+
+/* Daily shift limit and optional multi-shift override. */
+.shift-limit-note {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 1.6;
+  padding: 10px 0 3px;
+}
+.settings-section .setting-toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--card);
+}
+.settings-section .setting-toggle input {
+  appearance: auto;
+  accent-color: var(--primary);
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  margin: 1px 0 0;
+  padding: 0;
+}
+.setting-toggle-copy {
+  display: grid;
+  gap: 5px;
+}
+.setting-toggle-copy strong {
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 600;
+}
+.setting-toggle-copy small {
+  color: var(--muted-foreground);
+  font-size: 11px;
+  line-height: 1.5;
+}
