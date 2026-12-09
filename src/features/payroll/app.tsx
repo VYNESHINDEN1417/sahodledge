@@ -2,7 +2,6 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { downloadReceipt } from "./image";
 import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery, queryOptions } from "@tanstack/react-query";
-import type { User } from "@supabase/supabase-js";
 import {
   Home,
   Wallet,
@@ -18,17 +17,12 @@ import {
   Check,
   Pencil,
   Trash2,
-  LogOut,
-  ShieldCheck,
   Upload,
   X,
 } from "lucide-react";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
-import { seedQuery } from "./queries";
 import {
   backupSchema,
   calculate,
@@ -49,65 +43,39 @@ import {
 } from "./domain";
 import { exportPDF } from "./pdf";
 export type View = "home" | "payrolls" | "completed" | "settings";
-const privateQuery = (id: string) =>
-  queryOptions({
-    queryKey: ["ledger", id],
-    queryFn: async () => {
-      const [a, b] = await Promise.all([
-        supabase
-          .from("payroll_shifts")
-          .select("*")
-          .eq("user_id", id)
-          .order("date", { ascending: false }),
-        supabase.from("payroll_settings").select("*").eq("user_id", id).single(),
-      ]);
-      if (a.error) throw a.error;
-      if (b.error) throw b.error;
-      return {
-        shifts: a.data.map((s) => shiftSchema.parse(s)),
-        settings: settingsSchema.parse(b.data),
-      };
-    },
-  });
-export function PayrollApp({ view }: { view: View }) {
-  const { data: seed } = useSuspenseQuery(seedQuery);
-  const [user, setUser] = useState<User | null>(null);
-  const [ready, setReady] = useState(false);
-  const qc = useQueryClient();
-  useEffect(() => {
-    let live = true;
-    supabase.auth.getUser().then(({ data }) => {
-      if (live) {
-        setUser(data.user);
-        setReady(true);
-      }
-    });
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
-        setUser(session?.user ?? null);
-        qc.invalidateQueries({ queryKey: ["ledger"] });
-      }
-    });
-    return () => {
-      live = false;
-      subscription.unsubscribe();
+const SINGLE_USER_ID = "00000000-0000-4000-8000-000000000001";
+const sharedLedgerQuery = queryOptions({
+  queryKey: ["ledger", SINGLE_USER_ID],
+  queryFn: async () => {
+    const [shiftsResult, settingsResult] = await Promise.all([
+      supabase
+        .from("payroll_shifts")
+        .select("*")
+        .eq("user_id", SINGLE_USER_ID)
+        .order("date", { ascending: false }),
+      supabase.from("payroll_settings").select("*").eq("user_id", SINGLE_USER_ID).single(),
+    ]);
+    if (shiftsResult.error) throw shiftsResult.error;
+    if (settingsResult.error) throw settingsResult.error;
+    return {
+      shifts: shiftsResult.data.map((shift) => shiftSchema.parse(shift)),
+      settings: settingsSchema.parse(settingsResult.data),
     };
-  }, [qc]);
+  },
+});
+export function PayrollApp({ view }: { view: View }) {
+  const { data } = useSuspenseQuery(sharedLedgerQuery);
   return (
     <Suspense fallback={<Loading />}>
-      {user ? (
-        <PrivateLedger view={view} user={user} />
-      ) : (
-        <Ledger view={view} shifts={seed} settings={defaults} user={null} ready={ready} />
-      )}
+      <Ledger
+        view={view}
+        shifts={data.shifts}
+        settings={data.settings}
+        user={{ id: SINGLE_USER_ID }}
+        ready
+      />
     </Suspense>
   );
-}
-function PrivateLedger({ view, user }: { view: View; user: User }) {
-  const { data } = useSuspenseQuery(privateQuery(user.id));
-  return <Ledger view={view} shifts={data.shifts} settings={data.settings} user={user} ready />;
 }
 export function Loading() {
   return (
@@ -159,7 +127,7 @@ function Ledger({
   view: View;
   shifts: Shift[];
   settings: Settings;
-  user: User | null;
+  user: { id: string } | null;
   ready: boolean;
 }) {
   const qc = useQueryClient();
@@ -173,7 +141,6 @@ function Ledger({
   const [selected, setSelected] = useState<Shift | null>(null);
   const [editing, setEditing] = useState(false);
   const [period, setPeriod] = useState<string | null>(null);
-  const [login, setLogin] = useState(false);
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState("");
   const [draft, setDraft] = useState(settings);
@@ -223,15 +190,8 @@ function Ledger({
       setPending(false);
     }
   };
-  const requireUser = () => {
-    if (!user) {
-      setLogin(true);
-      return false;
-    }
-    return true;
-  };
+  const requireUser = () => true;
   const saveShift = async (s: Shift) => {
-    if (!user) return;
     await mutate(async () => {
       const { error } = await supabase
         .from("payroll_shifts")
@@ -269,15 +229,6 @@ function Ledger({
     setExpanded(true);
     setEditing(true);
     setSelected(s);
-  };
-  const loginWith = async (provider: "google" | "lovable") => {
-    setPending(true);
-    const result = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: window.location.origin,
-    });
-    if (result.error) setNotice(result.error.message);
-    else setLogin(false);
-    setPending(false);
   };
   const saveDashboardImage = async () => {
     if (savingImage) return;
@@ -317,7 +268,6 @@ function Ledger({
   const restore = async (file: File) => {
     try {
       const parsed = backupSchema.parse(JSON.parse(await file.text()));
-      if (!requireUser()) return;
       setConfirm({
         title: "Restore this backup?",
         description: `Replace your records and settings with ${parsed.shifts.length} shifts from this backup?`,
@@ -586,10 +536,8 @@ function Ledger({
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  if (!requireUser()) return;
                   void mutate(async () => {
                     const valid = settingsSchema.parse(draft);
-                    if (!user) return;
                     const { error } = await supabase
                       .from("payroll_settings")
                       .upsert({ ...valid, user_id: user.id });
@@ -668,7 +616,7 @@ function Ledger({
                 <Button
                   variant="secondary"
                   onClick={() => {
-                    if (requireUser()) fileRef.current?.click();
+                    fileRef.current?.click();
                   }}
                 >
                   <Upload />
@@ -699,21 +647,8 @@ function Ledger({
               </div>
             </section>
             <section className="settings-section">
-              <h2>Account</h2>
-              {user ? (
-                <>
-                  <p className="page-subtitle">Signed in · {user.email}</p>
-                  <Button variant="outline" onClick={() => supabase.auth.signOut()}>
-                    <LogOut />
-                    Sign out
-                  </Button>
-                </>
-              ) : (
-                <Button variant="outline" onClick={() => setLogin(true)}>
-                  <ShieldCheck />
-                  Sign in to save privately
-                </Button>
-              )}
+              <h2>Storage</h2>
+              <p className="page-subtitle">Your payroll is automatically saved to Supabase. No account or sign-in required.</p>
             </section>
             <p className="settings-footer"></p>
           </>
@@ -754,40 +689,6 @@ function Ledger({
           </Button>
         </div>
       )}
-      <Dialog open={login} onOpenChange={setLogin}>
-        <DialogContent>
-          <DialogTitle>{user ? "Your account" : "Save your payroll privately"}</DialogTitle>
-          <DialogDescription>
-            {user
-              ? "Your shifts and settings are saved to your account."
-              : "Sign in to record shifts and keep your payroll saved across visits. Your twelve historical shifts will be imported once."}
-          </DialogDescription>
-          {!user && (
-            <div className="login-actions">
-              <Button variant="google" disabled={pending} onClick={() => loginWith("google")}>
-                <GoogleMark />
-                Continue with Google
-              </Button>
-              <Button variant="outline" disabled={pending} onClick={() => loginWith("lovable")}>
-                <LovableMark />
-                Continue with Lovable
-              </Button>
-            </div>
-          )}
-          {user && (
-            <Button
-              variant="outline"
-              onClick={() => {
-                void supabase.auth.signOut();
-                setLogin(false);
-              }}
-            >
-              <LogOut />
-              Sign out
-            </Button>
-          )}
-        </DialogContent>
-      </Dialog>
       <Dialog
         open={!!selected}
         onOpenChange={(open) => {
@@ -858,14 +759,13 @@ function Ledger({
                   variant="destructive"
                   disabled={pending}
                   onClick={() => {
-                    if (!requireUser() || !selected) return;
+                    if (!selected) return;
                     const s = selected;
                     setConfirm({
                       title: "Delete this shift?",
                       description: `Remove ${dateLabel(s.date)} and ${money(calculate(s).total)} from this cutoff?`,
                       run: async () => {
-                        if (!user) return;
-                        await mutate(async () => {
+                              await mutate(async () => {
                           const { error } = await supabase
                             .from("payroll_shifts")
                             .delete()
