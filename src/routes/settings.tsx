@@ -5,12 +5,12 @@ export const Route = createFileRoute("/settings")({
   loader: ({ context }) => context.queryClient.ensureQueryData(seedQuery),
   head: () => ({
     meta: [
-      { title: "Pay Ledger — Payroll Settings" },
+      { title: "Sahod Ledger | Settings" },
       {
         name: "description",
         content: "Manage salary, overtime rates, shift times, and payroll backup and restore.",
       },
-      { property: "og:title", content: "Pay Ledger — Payroll Settings" },
+      { property: "og:title", content: "Sahod Ledger | Settings" },
       {
         property: "og:description",
         content: "Your personal payroll defaults, data backups, and PDF exports.",
