@@ -183,12 +183,24 @@ function Ledger({
   const requireUser = () => true;
   const saveShift = async (s: Shift) => {
     await mutate(async () => {
-      const { error } = await supabase
-        .from("payroll_shifts")
-        .upsert({ ...s, user_id: user.id }, { onConflict: "user_id,date" });
-      if (error) throw error;
+      const existing = editing && selected ? selected : activeShift;
+      if (existing) {
+        const { error } = await supabase
+          .from("payroll_shifts")
+          .update(s)
+          .eq("user_id", user.id)
+          .eq("date", existing.date)
+          .eq("time_in", existing.time_in);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("payroll_shifts")
+          .insert({ ...s, user_id: user.id });
+        if (error) throw error;
+      }
       setTimeOut("");
       setSelected(null);
+      setEditing(false);
     }, "Shift saved.");
   };
   const submit = () => {
