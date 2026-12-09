@@ -352,7 +352,7 @@ function Ledger({
                 <div className="accumulated-amount">{money(sum(current))}</div>
               </div>
             </section>
-            <div className="cutoff-line">
+            <div className={`cutoff-line ${activeShift && !settings.multi_shift_enabled ? "cutoff-line-compact" : ""}`}>
               <span>
                 <CalendarDays />
                 {dateLabel(c.start, { month: "short", day: "numeric" })} – {dateLabel(c.end)}
@@ -361,86 +361,92 @@ function Ledger({
                 Payday <strong>{dateLabel(c.payday, { month: "short", day: "numeric" })}</strong>
               </span>
             </div>
-            <section className="entry-section">
-              <div className="section-eyebrow">{activeShift && !settings.multi_shift_enabled ? "SHIFT ALREADY RECORDED" : "RECORD A SHIFT"}</div>
-              {(!activeShift || settings.multi_shift_enabled) ? <div className="time-entry">
-                <Clock3 />
-                <input
-                  aria-label="Time out"
-                  placeholder="Enter time out..."
-                  value={timeOut}
-                  onChange={(e) => setTimeOut(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") submit();
-                  }}
-                />
-                <Button
-                  variant="default"
-                  className="submit-shift"
-                  aria-label="Save shift"
-                  onClick={submit}
-                  disabled={pending || !ready}
-                >
-                  <Plus />
-                </Button>
-              </div> : <p className="shift-limit-note">A shift is already saved for this date. Change the date below or enable Multi-shift recording in Settings to add another.</p>}
-              <Button
-                variant="ghost"
-                className="entry-options"
-                onClick={() => setExpanded(!expanded)}
-              >
-                <span>
-                  Time-in: {timeLabel(timeIn, settings.time_format)} <span>·</span> Date:{" "}
-                  {date === today ? "Today" : dateLabel(date, { month: "short", day: "numeric" })}
-                </span>
-                <ChevronDown className={expanded ? "rotate-180" : ""} />
-              </Button>
-              {expanded && (
-                <div className="form-grid">
-                  <label>
-                    Date
-                    <input
-                      type="date"
-                      value={date}
-                      onChange={(e) => {
-                        const found = shifts.find((s) => s.date === e.target.value);
-                        setDate(e.target.value);
-                        setTimeIn(found?.time_in ?? settings.time_in);
-                        setRegular(found?.regular ?? settings.daily_salary);
-                        setNote(found?.note ?? "");
-                      }}
-                    />
-                  </label>
-                  <label>
-                    Time in
-                    <input type="time" value={timeIn} onChange={(e) => setTimeIn(e.target.value)} />
-                  </label>
-                  <label>
-                    Regular salary (PHP)
-                    <input
-                      type="number"
-                      min="0"
-                      value={regular}
-                      onChange={(e) => setRegular(Number(e.target.value))}
-                    />
-                  </label>
-                  <label>
-                    Rate note
-                    <input
-                      value={note}
-                      placeholder="Holiday / half-day"
-                      onChange={(e) => setNote(e.target.value)}
-                    />
-                  </label>
+            {(!activeShift || settings.multi_shift_enabled) && (
+              <section className="entry-section">
+                <div className="section-eyebrow">RECORD A SHIFT</div>
+                <div className="time-entry">
+                  <Clock3 />
+                  <input
+                    aria-label="Time out"
+                    placeholder="Enter time out..."
+                    value={timeOut}
+                    onChange={(e) => setTimeOut(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") submit();
+                    }}
+                  />
+                  <Button
+                    variant="default"
+                    className="submit-shift"
+                    aria-label="Save shift"
+                    onClick={submit}
+                    disabled={pending || !ready}
+                  >
+                    <Plus />
+                  </Button>
                 </div>
-              )}
-            </section>
-            <section className="breakdown-section">
+                <Button
+                  variant="ghost"
+                  className="entry-options"
+                  onClick={() => setExpanded(!expanded)}
+                >
+                  <span>
+                    Time-in: {timeLabel(timeIn, settings.time_format)} <span>·</span> Date:{" "}
+                    {date === today ? "Today" : dateLabel(date, { month: "short", day: "numeric" })}
+                  </span>
+                  <ChevronDown className={expanded ? "rotate-180" : ""} />
+                </Button>
+                {expanded && (
+                  <div className="form-grid">
+                    <label>
+                      Date
+                      <input
+                        type="date"
+                        value={date}
+                        onChange={(e) => {
+                          const found = shifts.find((s) => s.date === e.target.value);
+                          setDate(e.target.value);
+                          setTimeIn(found?.time_in ?? settings.time_in);
+                          setRegular(found?.regular ?? settings.daily_salary);
+                          setNote(found?.note ?? "");
+                        }}
+                      />
+                    </label>
+                    <label>
+                      Time in
+                      <input type="time" value={timeIn} onChange={(e) => setTimeIn(e.target.value)} />
+                    </label>
+                    <label>
+                      Regular salary (PHP)
+                      <input
+                        type="number"
+                        min="0"
+                        value={regular}
+                        onChange={(e) => setRegular(Number(e.target.value))}
+                      />
+                    </label>
+                    <label>
+                      Rate note
+                      <input
+                        value={note}
+                        placeholder="Holiday / half-day"
+                        onChange={(e) => setNote(e.target.value)}
+                      />
+                    </label>
+                  </div>
+                )}
+              </section>
+            )}
+            <section className={`breakdown-section ${activeShift && !settings.multi_shift_enabled ? "breakdown-section-raised" : ""}`}>
               <div className="section-heading">
                 <h2>Pay breakdown</h2>
-                <span>{breakdown ? "SHIFT DETAILS" : "TODAY"}</span>
+                <span>{date === today ? "TODAY’S BREAKDOWN" : breakdown ? "SHIFT DETAILS" : "TODAY"}</span>
               </div>
-              <Breakdown shift={breakdown} date={date} settings={settings} />
+              <Breakdown
+                shifts={preview ? [preview] : date === today ? todayShifts : activeShift ? [activeShift] : []}
+                date={date}
+                settings={settings}
+              />
             </section>
             {shifts.length > 0 && (
               <Button
@@ -838,17 +844,26 @@ function Ledger({
 }
 function Breakdown({
   shift,
+  shifts,
   date,
   settings,
 }: {
-  shift: Shift | null;
+  shift?: Shift | null;
+  shifts?: Shift[];
   date: string;
   settings: Settings;
 }) {
-  const calc = shift ? calculate(shift) : null;
-  const duration = calc
-    ? `${Math.floor(calc.overtimeMinutes / 60)}h ${calc.overtimeMinutes % 60}m`
+  const items = shifts ?? (shift ? [shift] : []);
+  const calculations = items.map(calculate);
+  const total = calculations.reduce((value, item) => value + item.total, 0);
+  const regularTotal = items.reduce((value, item) => value + item.regular, 0);
+  const overtimeTotal = calculations.reduce((value, item) => value + item.overtime, 0);
+  const overtimeMinutes = calculations.reduce((value, item) => value + item.overtimeMinutes, 0);
+  const duration = items.length
+    ? `${Math.floor(overtimeMinutes / 60)}h ${overtimeMinutes % 60}m`
     : "—";
+  const firstShift = items[0] ?? null;
+  const lastShift = items.length > 1 ? items[items.length - 1] : firstShift;
   return (
     <dl className="breakdown-grid">
       <div>
@@ -857,15 +872,15 @@ function Breakdown({
       </div>
       <div>
         <dt>Start time</dt>
-        <dd>{timeLabel(shift?.time_in ?? settings.time_in, settings.time_format)}</dd>
+        <dd>{items.length > 1 ? "Multiple shifts" : timeLabel(firstShift?.time_in ?? settings.time_in, settings.time_format)}</dd>
       </div>
       <div>
         <dt>Time out</dt>
-        <dd>{shift ? timeLabel(shift.time_out, settings.time_format) : "—"}</dd>
+        <dd>{items.length > 1 ? "Multiple shifts" : firstShift ? timeLabel(firstShift.time_out, settings.time_format) : "—"}</dd>
       </div>
       <div>
         <dt>Regular salary</dt>
-        <dd>{shift ? money(shift.regular) : "—"}</dd>
+        <dd>{items.length ? money(regularTotal) : "—"}</dd>
       </div>
       <div>
         <dt>Overtime duration</dt>
@@ -873,11 +888,11 @@ function Breakdown({
       </div>
       <div>
         <dt>Overtime earnings</dt>
-        <dd>{calc ? money(calc.overtime) : "—"}</dd>
+        <dd>{items.length ? money(overtimeTotal) : "—"}</dd>
       </div>
       <div className="breakdown-total">
         <dt>{date === manilaToday() ? "Today's total" : "Daily total"}</dt>
-        <dd>{calc ? money(calc.total) : money(0)}</dd>
+        <dd>{money(total)}</dd>
       </div>
     </dl>
   );
