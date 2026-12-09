@@ -170,11 +170,11 @@ function Ledger({
   const [savingImage, setSavingImage] = useState(false);
   const [backgroundMode, setBackgroundMode] = useState<"image" | "black">(() => {
     if (typeof window === "undefined") return "black";
-    return window.localStorage.getItem("sahod-ledger-background") === "image" ? "image" : "black";
+    return window.localStorage.getItem("sahod-ledger-background-v2") === "image" ? "image" : "black";
   });
   useEffect(() => {
     document.body.classList.toggle("custom-background-image", backgroundMode === "image");
-    window.localStorage.setItem("sahod-ledger-background", backgroundMode);
+    window.localStorage.setItem("sahod-ledger-background-v2", backgroundMode);
   }, [backgroundMode]);
   useEffect(() => {
     const timer = setInterval(() => {
