@@ -154,7 +154,6 @@ function Ledger({
   const c = cutoff(today);
   const latest = current[0];
   const todayShifts = shifts.filter((s) => s.date === today);
-  const todayShift = todayShifts[0];
   const activeShift = shifts.find((s) => s.date === date);
   const otTime = parseTime(timeOut);
   const preview =
@@ -186,18 +185,19 @@ function Ledger({
   const saveShift = async (s: Shift) => {
     await mutate(async () => {
       if (editing && selected) {
-        const { error: deleteError } = await supabase
+        const { error } = await supabase
           .from("payroll_shift_entries")
-          .delete()
+          .update(s)
           .eq("user_id", user.id)
           .eq("date", selected.date)
           .eq("time_in", selected.time_in);
-        if (deleteError) throw deleteError;
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("payroll_shift_entries")
+          .insert({ ...s, user_id: user.id });
+        if (error) throw error;
       }
-      const { error } = await supabase
-        .from("payroll_shift_entries")
-        .upsert({ ...s, user_id: user.id }, { onConflict: "user_id,date,time_in" });
-      if (error) throw error;
       setTimeOut("");
       setSelected(null);
       setEditing(false);
