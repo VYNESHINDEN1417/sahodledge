@@ -5,6 +5,7 @@ export const settingsSchema = z.object({
   time_in: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
   regular_end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
   time_format: z.enum(["12", "24"]),
+  multi_shift_enabled: z.boolean().default(false),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 export const defaults: Settings = {
@@ -13,6 +14,7 @@ export const defaults: Settings = {
   time_in: "07:00",
   regular_end: "15:30",
   time_format: "12",
+  multi_shift_enabled: false,
 };
 export const shiftSchema = z
   .object({
@@ -39,8 +41,8 @@ export const backupSchema = z
     shifts: z.array(shiftSchema).max(10000),
   })
   .refine(
-    (v) => new Set(v.shifts.map((s) => s.date)).size === v.shifts.length,
-    "Backup contains duplicate dates",
+    (v) => new Set(v.shifts.map((s) => `${s.date}:${s.time_in}`)).size === v.shifts.length,
+    "Backup contains duplicate shifts with the same date and time-in",
   );
 export const minutes = (t: string) => {
   const [h = 0, m = 0] = t.split(":").map(Number);
@@ -82,7 +84,7 @@ export const inCutoff = (shifts: Shift[], date: string) => {
   const c = cutoff(date);
   return shifts
     .filter((s) => s.date >= c.start && s.date <= c.end)
-    .sort((a, b) => b.date.localeCompare(a.date));
+    .sort((a, b) => b.date.localeCompare(a.date) || b.time_in.localeCompare(a.time_in));
 };
 export const sum = (shifts: Shift[]) =>
   Math.round(shifts.reduce((n, s) => n + calculate(s).total, 0) * 100) / 100;
