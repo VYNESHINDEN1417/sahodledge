@@ -306,9 +306,12 @@ function Ledger({
           start: c.start,
           end: c.end,
           payday: c.payday,
-          shift: breakdown,
+          date,
+          shifts: preview ? [preview] : date === today ? todayShifts : activeShift ? [activeShift] : [],
+          defaultTimeIn: settings.time_in,
           timeFormat: settings.time_format,
           includeBackground: backgroundMode === "image",
+          breakdownLabel: date === today ? "Today's breakdown" : breakdown ? "Shift details" : "Today",
         },
         `payroll-${today}.png`,
       );
