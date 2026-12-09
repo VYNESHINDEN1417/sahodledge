@@ -863,7 +863,6 @@ function Breakdown({
     ? `${Math.floor(overtimeMinutes / 60)}h ${overtimeMinutes % 60}m`
     : "—";
   const firstShift = items[0] ?? null;
-  const lastShift = items.length > 1 ? items[items.length - 1] : firstShift;
   return (
     <dl className="breakdown-grid">
       <div>
@@ -872,11 +871,21 @@ function Breakdown({
       </div>
       <div>
         <dt>Start time</dt>
-        <dd>{items.length > 1 ? "Multiple shifts" : timeLabel(firstShift?.time_in ?? settings.time_in, settings.time_format)}</dd>
+        <dd>
+          {items.length > 1
+            ? "Multiple shifts"
+            : timeLabel(firstShift?.time_in ?? settings.time_in, settings.time_format)}
+        </dd>
       </div>
       <div>
         <dt>Time out</dt>
-        <dd>{items.length > 1 ? "Multiple shifts" : firstShift ? timeLabel(firstShift.time_out, settings.time_format) : "—"}</dd>
+        <dd>
+          {items.length > 1
+            ? "Multiple shifts"
+            : firstShift
+              ? timeLabel(firstShift.time_out, settings.time_format)
+              : "—"}
+        </dd>
       </div>
       <div>
         <dt>Regular salary</dt>
