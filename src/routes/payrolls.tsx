@@ -5,13 +5,13 @@ export const Route = createFileRoute("/payrolls")({
   loader: ({ context }) => context.queryClient.ensureQueryData(seedQuery),
   head: () => ({
     meta: [
-      { title: "Pay Ledger — Payroll History" },
+      { title: "Sahod Ledger | Payroll History" },
       {
         name: "description",
         content:
           "Review recorded payroll cutoffs, shift details, paydays, and download payroll PDFs.",
       },
-      { property: "og:title", content: "Pay Ledger — Payroll History" },
+      { property: "og:title", content: "Sahod Ledger | Payroll History" },
       {
         property: "og:description",
         content: "Every recorded shift organized by payroll cutoff, with downloadable records.",
