@@ -83,7 +83,7 @@ export async function drawReceipt(d: ReceiptData) {
   const headingY = cutoffY + 44;
   const panelY = headingY + 14;
   const rowH = 39;
-  const panelH = 22 + rows.length * rowH + 48;
+  const panelH = 212;
   const H = panelY + panelH + 24;
 
   const canvas = document.createElement("canvas");
