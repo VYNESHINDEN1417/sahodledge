@@ -10,6 +10,14 @@ export type ReceiptData = {
   timeFormat: string;
 };
 const FONT = "Arial, Helvetica, sans-serif";
+function loadBackgroundImage() {
+  return new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("Could not load the Sahod Ledger background image."));
+    image.src = "/1955d7af53f652192e4713107c87e72e.jpg";
+  });
+}
 function round(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -28,7 +36,7 @@ function round(
 }
 // Draws the payroll summary (header through pay breakdown) straight onto a canvas,
 // so the PNG never depends on DOM cloning, web fonts or remote resources.
-export function drawReceipt(d: ReceiptData) {
+export async function drawReceipt(d: ReceiptData) {
   const W = 400,
     P = 20,
     scale = 2;
@@ -56,7 +64,18 @@ export function drawReceipt(d: ReceiptData) {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Image export is not supported by this browser.");
   ctx.scale(scale, scale);
-  ctx.fillStyle = "#000";
+  const background = await loadBackgroundImage();
+  const imageScale = Math.max(canvas.width / background.naturalWidth, canvas.height / background.naturalHeight);
+  const imageWidth = background.naturalWidth * imageScale;
+  const imageHeight = background.naturalHeight * imageScale;
+  ctx.drawImage(
+    background,
+    (canvas.width - imageWidth) / 2,
+    (canvas.height - imageHeight) / 2,
+    imageWidth,
+    imageHeight,
+  );
+  ctx.fillStyle = "rgba(0, 0, 0, 0.48)";
   ctx.fillRect(0, 0, W, H);
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = "#fff";
@@ -146,7 +165,7 @@ export function drawReceipt(d: ReceiptData) {
   return canvas;
 }
 export async function downloadReceipt(d: ReceiptData, filename: string) {
-  const canvas = drawReceipt(d);
+  const canvas = await drawReceipt(d);
   const png = await new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
       (b) => (b && b.size ? resolve(b) : reject(new Error("Could not create the PNG image."))),
