@@ -168,6 +168,14 @@ function Ledger({
   const fileRef = useRef<HTMLInputElement>(null);
   const captureRef = useRef<HTMLElement>(null);
   const [savingImage, setSavingImage] = useState(false);
+  const [backgroundMode, setBackgroundMode] = useState<"image" | "black">(() => {
+    if (typeof window === "undefined") return "black";
+    return window.localStorage.getItem("sahod-ledger-background-v2") === "image" ? "image" : "black";
+  });
+  useEffect(() => {
+    document.body.classList.toggle("custom-background-image", backgroundMode === "image");
+    window.localStorage.setItem("sahod-ledger-background-v2", backgroundMode);
+  }, [backgroundMode]);
   useEffect(() => {
     const timer = setInterval(() => {
       setToday(manilaToday());
@@ -300,6 +308,7 @@ function Ledger({
           payday: c.payday,
           shift: breakdown,
           timeFormat: settings.time_format,
+          includeBackground: backgroundMode === "image",
         },
         `payroll-${today}.png`,
       );
@@ -594,6 +603,20 @@ function Ledger({
               <h1>Settings</h1>
               <span className="muted-label">PHP · MANILA</span>
             </div>
+            <section className="settings-section">
+              <h2>Appearance</h2>
+              <label>
+                App background
+                <select
+                  value={backgroundMode}
+                  onChange={(e) => setBackgroundMode(e.target.value === "black" ? "black" : "image")}
+                >
+                  <option value="image">Custom background image</option>
+                  <option value="black">Pure black</option>
+                </select>
+              </label>
+              <p className="page-subtitle">This also controls the background included in saved payroll images.</p>
+            </section>
             <section className="settings-section">
               <h2>Payroll defaults</h2>
               <form

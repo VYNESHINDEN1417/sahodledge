@@ -109,13 +109,26 @@
   --google-foreground: oklch(0.916 0.002 120);
   --font-sans: "DM Sans", Arial, sans-serif;
 }
+body.custom-background-image {
+  background-color: #05050a;
+  background-image: url("/1955d7af53f652192e4713107c87e72e.jpg");
+}
+body.custom-background-image .app-shell,
+body.custom-background-image .bottom-nav,
+body.custom-background-image .notice {
+  text-shadow: 0 1px 3px rgb(0 0 0 / 78%);
+}
 @layer base {
   * {
     border-color: var(--border);
     letter-spacing: 0;
   }
   body {
-    background: var(--background);
+    background-color: #000;
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
     color: var(--foreground);
     font-family: var(--font-sans);
     margin: 0;
@@ -502,7 +515,9 @@ h2 {
   max-width: 720px;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  background: var(--background);
+  background: rgb(5 5 10 / 82%);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
   border-top: 1px solid var(--border);
   padding: 12px 20px max(16px, env(safe-area-inset-bottom));
   z-index: 30;
