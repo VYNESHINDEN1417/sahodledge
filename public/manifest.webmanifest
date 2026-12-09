@@ -1,0 +1,16 @@
+{
+  "name": "Sahod Ledger",
+  "short_name": "Sahod",
+  "description": "Track your daily earnings, overtime, and payroll cutoffs with Sahod Ledger.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/6811816.png",
+      "type": "image/png"
+    }
+  ]
+}
