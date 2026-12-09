@@ -26,11 +26,13 @@ function loadBackgroundImage() {
   });
 }
 
-function text(ctx: CanvasRenderingContext2D, value: string, x: number, y: number) {
+function text(ctx: CanvasRenderingContext2D, value: string, x: number, y: number, withShadow = false) {
   ctx.save();
-  ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
-  ctx.shadowBlur = 2;
-  ctx.shadowOffsetY = 1;
+  if (withShadow) {
+    ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+    ctx.shadowBlur = 3;
+    ctx.shadowOffsetY = 1;
+  }
   ctx.fillText(value, x, y);
   ctx.restore();
 }
@@ -107,7 +109,7 @@ export async function drawReceipt(d: ReceiptData) {
   ctx.textAlign = "left";
   ctx.fillStyle = "#fff";
   ctx.font = `650 22px ${FONT}`;
-  text(ctx, "Payroll", P, 34);
+  text(ctx, "Payroll", P, 34, true);
 
   // Earnings panel, matching the compact home-screen card.
   panelShadow(ctx, () => {
@@ -124,43 +126,43 @@ export async function drawReceipt(d: ReceiptData) {
   ctx.fill();
 
   const ix = P + 25;
-  ctx.fillStyle = "#6b5a4a";
+  ctx.fillStyle = "#6d5d4e";
   ctx.font = `650 9px ${FONT}`;
   text(ctx, "TODAY’S EARNINGS", ix, cardY + 30);
-  ctx.fillStyle = "#3f342c";
+  ctx.fillStyle = "#32261e";
   ctx.font = `650 32px ${FONT}`;
   text(ctx, money(d.todayTotal), ix, cardY + 68);
 
   ctx.fillStyle = "rgba(0,0,0,0.12)";
   ctx.fillRect(ix, cardY + 83, W - ix * 2, 1);
 
-  ctx.fillStyle = "#9b762e";
+  ctx.fillStyle = "#b1852a";
   ctx.font = `650 9px ${FONT}`;
   text(ctx, `OVERALL ACCUMULATED · ${dateLabel(d.accumulatedDate).toUpperCase()}`, ix, cardY + 108);
   ctx.font = `650 30px ${FONT}`;
   text(ctx, money(d.accumulated), ix, cardY + 143);
 
   // Cutoff and payday line, as displayed below the earnings panel.
-  ctx.fillStyle = "#fff";
+  ctx.fillStyle = "#000";
   ctx.font = `500 10px ${FONT}`;
-  text(ctx, `${dateLabel(d.start, { month: "short", day: "numeric" })} – ${dateLabel(d.end)}`, P + 1, cutoffY);
+  text(ctx, `${dateLabel(d.start, { month: "short", day: "numeric" })} – ${dateLabel(d.end)}`, P + 1, cutoffY, true);
   ctx.textAlign = "right";
-  text(ctx, `Payday ${dateLabel(d.payday, { month: "short", day: "numeric" })}`, W - P, cutoffY);
+  text(ctx, `Payday ${dateLabel(d.payday, { month: "short", day: "numeric" })}`, W - P, cutoffY, true);
   ctx.textAlign = "left";
 
   // Pay breakdown heading and dark card, matching the current dashboard.
-  ctx.fillStyle = "#fff";
+  ctx.fillStyle = "#000";
   ctx.font = `650 15px ${FONT}`;
-  text(ctx, "Pay breakdown", P, headingY);
+  text(ctx, "Pay breakdown", P, headingY, true);
   ctx.textAlign = "right";
-  ctx.fillStyle = "#a3a3a3";
+  ctx.fillStyle = "#000";
   ctx.font = `600 9px ${FONT}`;
-  text(ctx, d.breakdownLabel.toUpperCase(), W - P, headingY);
+  text(ctx, d.breakdownLabel.toUpperCase(), W - P, headingY, true);
   ctx.textAlign = "left";
 
   panelShadow(ctx, () => {
     round(ctx, P, panelY, W - P * 2, panelH, 9);
-    ctx.fillStyle = "#222";
+    ctx.fillStyle = "#1b1b1b";
     ctx.fill();
   });
 
@@ -172,22 +174,22 @@ export async function drawReceipt(d: ReceiptData) {
     const line = Math.floor(row / 2);
     const x = col === 0 ? colLeft : W / 2 + 7;
     const y = panelY + 25 + line * 43;
-    ctx.fillStyle = "#a3a3a3";
+    ctx.fillStyle = "#929292";
     ctx.font = `500 10px ${FONT}`;
     text(ctx, label, x, y);
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = "#f2f2f2";
     ctx.font = `600 12px ${FONT}`;
     ctx.textAlign = col === 0 ? "left" : "left";
     text(ctx, value, x, y + 17);
   });
 
   const totalY = panelY + panelH - 20;
-  ctx.fillStyle = "#414141";
+  ctx.fillStyle = "#4a4a4a";
   ctx.fillRect(P + 18, totalY - 28, W - P * 2 - 36, 1);
-  ctx.fillStyle = "#fff";
+  ctx.fillStyle = "#f2f2f2";
   ctx.font = `600 12px ${FONT}`;
   text(ctx, d.date === d.accumulatedDate ? "Today's total" : "Daily total", colLeft, totalY);
-  ctx.fillStyle = "#ff7300";
+  ctx.fillStyle = "#ff7200";
   ctx.font = `800 16px ${FONT}`;
   ctx.textAlign = "right";
   text(ctx, money(dailyTotal), colRight, totalY);
