@@ -115,22 +115,23 @@ body.custom-background-image {
 }
 body.custom-background-image .app-shell :not(.earnings-panel):not(.earnings-panel *):not(.breakdown-grid):not(.breakdown-grid *):not(.entry-section):not(.entry-section *):not(.payroll-list > button):not(.payroll-list > button *) {
   color: #171717;
-  text-shadow: none;
+  text-shadow: 0 1px 3px rgb(255 255 255 / 72%);
 }
 body.custom-background-image .app-shell .page-heading h1 {
   color: #fff;
+  text-shadow: 0 2px 5px rgb(0 0 0 / 55%);
 }
 body.custom-background-image .earnings-panel,
 body.custom-background-image .breakdown-grid {
-  box-shadow: 0 3px 12px rgb(0 0 0 / 18%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 32%), 0 2px 7px rgb(0 0 0 / 18%);
 }
 body.custom-background-image .earnings-panel *,
 body.custom-background-image .breakdown-grid * {
-  text-shadow: none;
+  text-shadow: 0 1px 2px rgb(255 255 255 / 42%);
 }
 body.custom-background-image .bottom-nav,
 body.custom-background-image .notice {
-  text-shadow: none;
+  text-shadow: 0 1px 3px rgb(255 255 255 / 60%);
 }
 @layer base {
   * {
