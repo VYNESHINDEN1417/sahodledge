@@ -55,6 +55,19 @@ function manilaClockMinutes() {
   const minute = Number(parts.find((part) => part.type === "minute")?.value ?? 0);
   return hour * 60 + minute;
 }
+function millisecondsUntilManilaMidnight() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Manila",
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+  }).formatToParts(new Date());
+  const year = Number(parts.find((part) => part.type === "year")?.value ?? 0);
+  const month = Number(parts.find((part) => part.type === "month")?.value ?? 1);
+  const day = Number(parts.find((part) => part.type === "day")?.value ?? 1);
+  const nextMidnightUtc = Date.UTC(year, month - 1, day + 1) - 8 * 60 * 60 * 1000;
+  return Math.max(1, nextMidnightUtc - Date.now());
+}
 const sharedLedgerQuery = queryOptions({
   queryKey: ["ledger", SINGLE_USER_ID],
   queryFn: async () => {
@@ -162,6 +175,13 @@ function Ledger({
     }, 15000);
     return () => clearInterval(timer);
   }, []);
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setToday(manilaToday());
+      setClockMinutes(manilaClockMinutes());
+    }, millisecondsUntilManilaMidnight());
+    return () => window.clearTimeout(timer);
+  }, [today]);
   useEffect(() => {
     setDate(today);
     setTimeOut("");
