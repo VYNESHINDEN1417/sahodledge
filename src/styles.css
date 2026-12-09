@@ -113,11 +113,14 @@ body.custom-background-image {
   background-color: #05050a;
   background-image: url("/4b0fbc1e8ee57b6092b2fed9ac6ffa2e.jpg");
 }
-/* Apply dark readability styling only to the home/content section containers.
-   Keep the earnings and breakdown cards' own text colors intact. */
-body.custom-background-image .app-shell .main-content > :not(.earnings-panel) {
-  color: #171717;
+/* Make every text element outside the app's panels black on the custom background. */
+body.custom-background-image .app-shell *:not(.earnings-panel):not(.earnings-panel *):not(.breakdown-grid):not(.breakdown-grid *):not(.entry-section):not(.entry-section *):not(.payroll-list > button):not(.payroll-list > button *) {
+  color: #000 !important;
   text-shadow: 0 1px 3px rgb(0 0 0 / 28%);
+}
+/* The Payroll heading is the one intentional white-text exception. */
+body.custom-background-image .app-shell.home-view .page-heading h1 {
+  color: #fff !important;
 }
 body.custom-background-image .app-shell .home-view .page-heading h1 {
   color: #fff;
