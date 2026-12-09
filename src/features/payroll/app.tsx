@@ -163,6 +163,11 @@ function Ledger({
     return () => clearInterval(timer);
   }, []);
   useEffect(() => {
+    setDate(today);
+    setTimeOut("");
+    setExpanded(false);
+  }, [today]);
+  useEffect(() => {
     setDraft(settings);
   }, [settings]);
   const current = inCutoff(shifts, today);
