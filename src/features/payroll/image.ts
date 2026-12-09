@@ -83,8 +83,8 @@ export async function drawReceipt(d: ReceiptData) {
     const imageHeight = background.naturalHeight * imageScale;
     ctx.drawImage(
       background,
-      (canvas.width - imageWidth) / 2,
-      (canvas.height - imageHeight) / 2,
+      (W - imageWidth) / 2,
+      (H - imageHeight) / 2,
       imageWidth,
       imageHeight,
     );
