@@ -26,3 +26,6 @@ values ('00000000-0000-4000-8000-000000000001'::uuid)
 on conflict (user_id) do nothing;
 
 drop trigger if exists on_auth_user_created_payroll_settings on auth.users;
+
+grant select, insert, update, delete on public.payroll_settings to anon;
+grant select, insert, update, delete on public.payroll_shifts to anon;
