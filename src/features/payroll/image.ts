@@ -19,6 +19,15 @@ function loadBackgroundImage() {
     image.src = "/1955d7af53f652192e4713107c87e72e.jpg";
   });
 }
+function drawText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number) {
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+  ctx.shadowBlur = 2;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 1;
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
 function round(
   ctx: CanvasRenderingContext2D,
   x: number,
