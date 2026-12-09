@@ -119,7 +119,8 @@ body.custom-background-image .app-shell *:not(.earnings-panel):not(.earnings-pan
   text-shadow: 0 1px 3px rgb(0 0 0 / 28%);
 }
 /* The Payroll heading is the one intentional white-text exception. */
-body.custom-background-image .app-shell.home-view .page-heading h1 {
+/* Keep the home Payroll title white; the broad background rule intentionally makes other outside-panel text black. */
+body.custom-background-image .app-shell.home-view .page-heading h1:not(#never-match):not(#never-match):not(#never-match) {
   color: #fff !important;
 }
 body.custom-background-image .app-shell .home-view .page-heading h1 {
