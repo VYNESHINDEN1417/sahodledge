@@ -82,11 +82,14 @@ function millisecondsUntilManilaMidnight() {
 const sharedLedgerQuery = queryOptions({
   queryKey: ["ledger", SINGLE_USER_ID],
   staleTime: 30_000,
+  refetchOnWindowFocus: false,
+  retry: 1,
+  retryDelay: 500,
   queryFn: async () => {
     const [shiftsResult, settingsResult] = await Promise.all([
       supabase
         .from("payroll_shifts")
-        .select("*")
+        .select("date,time_in,time_out,regular,overtime_rate,regular_end,note")
         .eq("user_id", SINGLE_USER_ID)
         .order("date", { ascending: false })
         .order("time_in", { ascending: false }),
