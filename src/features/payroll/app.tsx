@@ -168,6 +168,7 @@ function Ledger({
   const fileRef = useRef<HTMLInputElement>(null);
   const captureRef = useRef<HTMLElement>(null);
   const [savingImage, setSavingImage] = useState(false);
+  const [submittedShiftDate, setSubmittedShiftDate] = useState<string | null>(null);
   const [backgroundMode, setBackgroundMode] = useState<"image" | "black">(() => {
     if (typeof window === "undefined") return "black";
     return window.localStorage.getItem("sahod-ledger-background-v2") === "image" ? "image" : "black";
@@ -204,7 +205,8 @@ function Ledger({
   const todayShifts = shifts.filter((s) => s.date === today);
   const activeShift = shifts.find((s) => s.date === date);
   const recordingWindowOpen = clockMinutes >= 15 * 60;
-  const canRecordShift = recordingWindowOpen && (!activeShift || settings.multi_shift_enabled);
+  const hasSavedShiftForDate = Boolean(activeShift) || submittedShiftDate === date;
+  const canRecordShift = recordingWindowOpen && (!hasSavedShiftForDate || settings.multi_shift_enabled);
   const otTime = parseTime(timeOut);
   const preview =
     otTime && otTime >= timeIn
@@ -248,6 +250,7 @@ function Ledger({
           .insert({ ...s, user_id: user.id });
         if (error) throw error;
       }
+      if (!editing) setSubmittedShiftDate(s.date);
       setTimeOut("");
       setSelected(null);
       setEditing(false);
