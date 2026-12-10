@@ -55,6 +55,17 @@ function manilaClockMinutes() {
   const minute = Number(parts.find((part) => part.type === "minute")?.value ?? 0);
   return hour * 60 + minute;
 }
+function manilaTimeSuffix() {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Manila",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
+  const hour = parts.find((part) => part.type === "hour")?.value ?? "00";
+  const minute = parts.find((part) => part.type === "minute")?.value ?? "00";
+  return `${hour}-${minute}`;
+}
 function millisecondsUntilManilaMidnight() {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Manila",
@@ -316,7 +327,7 @@ function Ledger({
           includeBackground: backgroundMode === "image",
           breakdownLabel: date === today ? "Today's breakdown" : breakdown ? "Shift details" : "Today",
         },
-        `payroll-${today}.png`,
+        `payroll-${today}-${manilaTimeSuffix()}.png`,
       );
       setNotice("Payroll image saved.");
     } catch (error) {
