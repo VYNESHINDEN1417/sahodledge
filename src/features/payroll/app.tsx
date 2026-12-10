@@ -749,6 +749,10 @@ function Ledger({
           </>
         )}
       </main>
+      <div className="cutoff-estimate" aria-label="Estimated cutoff payroll">
+        <span>EST. CUTOFF PAY · 13 DAYS · 2H OT DAILY</span>
+        <strong>{money(13 * (settings.daily_salary + 2 * settings.overtime_rate))}</strong>
+      </div>
       <nav className="bottom-nav" aria-label="Main navigation">
         {(
           [
