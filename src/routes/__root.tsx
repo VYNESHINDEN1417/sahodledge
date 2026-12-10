@@ -96,6 +96,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#ffffff" },
     ],
     links: [
+      // Fetch the optional wallpaper early so it is ready before the app applies its background class.
+      {
+        rel: "preload",
+        as: "image",
+        href: "/4b0fbc1e8ee57b6092b2fed9ac6ffa2e.jpg",
+        fetchPriority: "high",
+      },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
