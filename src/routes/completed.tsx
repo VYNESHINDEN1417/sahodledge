@@ -1,8 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PayrollApp, PayrollError, PayrollNotFound, Loading } from "@/features/payroll/app";
-import { seedQuery } from "@/features/payroll/queries";
 export const Route = createFileRoute("/completed")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(seedQuery),
   head: () => ({
     meta: [
       { title: "Sahod Ledger | Completed Shifts" },
