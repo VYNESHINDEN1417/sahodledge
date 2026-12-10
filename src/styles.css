@@ -1106,3 +1106,46 @@ h2 {
   line-height: 1.5;
   text-align: center;
 }
+
+
+/* Estimated full-cutoff payroll, displayed directly above the bottom navigation. */
+.cutoff-estimate {
+  position: fixed;
+  z-index: 29;
+  left: 50%;
+  bottom: 76px;
+  transform: translateX(-50%);
+  width: min(100%, 720px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 28px;
+  background: rgb(5 5 10 / 88%);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border-top: 1px solid rgb(255 255 255 / 9%);
+  color: #fff;
+}
+.cutoff-estimate span {
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: .04em;
+  color: rgb(255 255 255 / 68%);
+}
+.cutoff-estimate strong {
+  color: #e8bd62;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 380px) {
+  .cutoff-estimate {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .cutoff-estimate span {
+    font-size: 8px;
+  }
+}
