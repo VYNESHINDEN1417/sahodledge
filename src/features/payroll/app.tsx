@@ -1,5 +1,4 @@
 import { Suspense, useEffect, useRef, useState } from "react";
-import { downloadReceipt } from "./image";
 import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import {
@@ -41,7 +40,6 @@ import {
   type Settings,
   type Shift,
 } from "./domain";
-import { exportPDF } from "./pdf";
 export type View = "home" | "payrolls" | "completed" | "settings";
 const SINGLE_USER_ID = "00000000-0000-4000-8000-000000000001";
 function manilaClockMinutes() {
@@ -83,6 +81,7 @@ function millisecondsUntilManilaMidnight() {
 }
 const sharedLedgerQuery = queryOptions({
   queryKey: ["ledger", SINGLE_USER_ID],
+  staleTime: 30_000,
   queryFn: async () => {
     const [shiftsResult, settingsResult] = await Promise.all([
       supabase
@@ -314,6 +313,7 @@ function Ledger({
     if (savingImage) return;
     setSavingImage(true);
     try {
+      const { downloadReceipt } = await import("./image");
       await downloadReceipt(
         {
           todayTotal: sum(todayShifts),
@@ -535,7 +535,7 @@ function Ledger({
           <>
             <div className="page-heading">
               <h1>Payrolls</h1>
-              <Button variant="outline" onClick={() => exportPDF(shifts, true)}>
+              <Button variant="outline" onClick={async () => (await import("./pdf")).exportPDF(shifts, true)}>
                 <Download />
                 Export all
               </Button>
@@ -553,7 +553,7 @@ function Ledger({
                     {dateLabel(cutoff(period).start)} – {dateLabel(cutoff(period).end)}
                   </p>
                   <p>Payday: {dateLabel(cutoff(period).payday)}</p>
-                  <Button variant="outline" onClick={() => exportPDF(inCutoff(shifts, period))}>
+                  <Button variant="outline" onClick={async () => (await import("./pdf")).exportPDF(inCutoff(shifts, period))}>
                     <Download />
                     Download PDF
                   </Button>
@@ -597,7 +597,7 @@ function Ledger({
           <>
             <div className="page-heading">
               <h1>Completed shifts</h1>
-              <Button variant="outline" onClick={() => exportPDF(current)}>
+              <Button variant="outline" onClick={async () => (await import("./pdf")).exportPDF(current)}>
                 <Download />
                 Export PDF
               </Button>
@@ -742,12 +742,12 @@ function Ledger({
                     e.target.value = "";
                   }}
                 />
-                <Button variant="secondary" onClick={() => exportPDF(current)}>
+                <Button variant="secondary" onClick={async () => (await import("./pdf")).exportPDF(current)}>
                   <Download />
                   Current payroll PDF
                   <ChevronRight />
                 </Button>
-                <Button variant="secondary" onClick={() => exportPDF(shifts, true)}>
+                <Button variant="secondary" onClick={async () => (await import("./pdf")).exportPDF(shifts, true)}>
                   <Download />
                   All payrolls PDF
                   <ChevronRight />
