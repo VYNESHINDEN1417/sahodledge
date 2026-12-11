@@ -1323,3 +1323,19 @@ h2 {
   width: 12px;
   height: 12px;
 }
+
+
+/* Tighten vertical spacing between earnings, shift entry, and pay breakdown. */
+.home-view .cutoff-line {
+  padding-top: 4px;
+  padding-bottom: 5px;
+}
+.home-view .entry-section {
+  margin-top: 0;
+}
+.home-view .breakdown-section {
+  margin-top: 6px;
+}
+.home-view .breakdown-section .section-heading {
+  margin-bottom: 5px;
+}
