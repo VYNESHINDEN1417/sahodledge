@@ -510,6 +510,13 @@ h2 {
   text-transform: uppercase;
   font-size: 14px;
 }
+.shift-weekday {
+  margin-top: -5px;
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--muted-foreground);
+  font-weight: 500;
+}
 .shift-date > span {
   font-size: 11px;
   color: var(--muted-foreground);
