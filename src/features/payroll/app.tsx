@@ -383,6 +383,7 @@ function Ledger({
           >
             <span className="shift-date">
               <strong>{dateLabel(s.date, { month: "short", day: "numeric" })}</strong>
+              <small className="shift-weekday">{dateLabel(s.date, { weekday: "long" })}</small>
               <span>
                 {timeLabel(s.time_in, settings.time_format)} <span className="dash">–</span>{" "}
                 {timeLabel(s.time_out, settings.time_format)}
