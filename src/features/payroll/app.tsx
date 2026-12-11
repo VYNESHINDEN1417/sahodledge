@@ -166,6 +166,8 @@ function Ledger({
   const [date, setDate] = useState(today);
   const [timeIn, setTimeIn] = useState(settings.time_in);
   const [timeOut, setTimeOut] = useState("");
+  const [customTimeOpen, setCustomTimeOpen] = useState(false);
+  const [customTimeValue, setCustomTimeValue] = useState("17:30");
   const [regular, setRegular] = useState(settings.daily_salary);
   const [note, setNote] = useState("");
   const [expanded, setExpanded] = useState(false);
@@ -468,25 +470,57 @@ function Ledger({
             {canRecordShift && (
               <section className="entry-section">
                 <div className="section-eyebrow">RECORD A SHIFT</div>
-                <div className="time-entry">
-                  <Clock3 />
-                  <input
-                    aria-label="Time out"
-                    placeholder="Enter time out..."
-                    value={timeOut}
-                    onChange={(e) => setTimeOut(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") submit();
-                    }}
-                  />
+                <div className="time-entry-group">
+                  <div className="time-entry">
+                    <Clock3 />
+                    <input
+                      aria-label="Time out"
+                      placeholder="Time out"
+                      value={timeOut}
+                      onChange={(e) => setTimeOut(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") submit();
+                      }}
+                    />
+                    {[
+                      { label: "3", value: "3" },
+                      { label: "5", value: "5" },
+                      { label: "6", value: "6" },
+                    ].map((shortcut) => (
+                      <Button
+                        key={shortcut.label}
+                        type="button"
+                        variant="outline"
+                        className={`time-preset ${timeOut === shortcut.value ? "time-preset-active" : ""}`}
+                        aria-label={`Set time out to ${shortcut.label}:30 PM`}
+                        aria-pressed={timeOut === shortcut.value}
+                        onClick={() => setTimeOut(shortcut.value)}
+                      >
+                        {shortcut.label}
+                      </Button>
+                    ))}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="custom-time-trigger"
+                      aria-label="Choose custom time"
+                      onClick={() => {
+                        const parsed = parseTime(timeOut);
+                        setCustomTimeValue(parsed ?? "17:30");
+                        setCustomTimeOpen(true);
+                      }}
+                    >
+                      <Plus />
+                    </Button>
+                  </div>
                   <Button
                     variant="default"
-                    className="submit-shift"
-                    aria-label="Save shift"
+                    className="record-shift-submit"
                     onClick={submit}
                     disabled={pending || !ready}
                   >
-                    <Plus />
+                    <Check />
+                    Record shift
                   </Button>
                 </div>
                 <Button
@@ -933,6 +967,34 @@ function Ledger({
               </div>
             </>
           )}
+        </DialogContent>
+      </Dialog>
+      <Dialog open={customTimeOpen} onOpenChange={setCustomTimeOpen}>
+        <DialogContent>
+          <DialogTitle>Custom time out</DialogTitle>
+          <DialogDescription>Choose the exact time you finished your shift.</DialogDescription>
+          <label className="custom-time-field">
+            Time out
+            <input
+              type="time"
+              value={customTimeValue}
+              onChange={(e) => setCustomTimeValue(e.target.value)}
+            />
+          </label>
+          <div className="dialog-actions">
+            <Button variant="outline" onClick={() => setCustomTimeOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              disabled={!customTimeValue}
+              onClick={() => {
+                setTimeOut(customTimeValue);
+                setCustomTimeOpen(false);
+              }}
+            >
+              Use time
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
       <Dialog
