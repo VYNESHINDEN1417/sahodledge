@@ -107,7 +107,15 @@ export function timeLabel(t: string, format = "12") {
   return `${h % 12 || 12}:${String(minutes(t) % 60).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
 }
 export function parseTime(value: string) {
-  const match = value.trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
+  const shorthand: Record<string, string> = {
+    "3": "15:30",
+    "5": "17:30",
+    "6": "18:30",
+    "7": "19:30",
+  };
+  const trimmed = value.trim();
+  if (shorthand[trimmed]) return shorthand[trimmed];
+  const match = trimmed.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)?$/i);
   if (!match) return null;
   let h = Number(match[1]);
   const m = Number(match[2] ?? 0);
