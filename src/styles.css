@@ -1177,3 +1177,84 @@ h2 {
   text-transform: uppercase;
   box-shadow: 0 0 10px rgb(255 36 36 / 18%);
 }
+
+
+/* Compact time-out shortcuts for the Record a Shift panel. */
+.time-entry-group {
+  display: grid;
+  gap: 9px;
+  margin-top: 12px;
+}
+.time-entry-group .time-entry {
+  margin-top: 0;
+  gap: 6px;
+}
+.time-entry-group .time-entry input {
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 42px;
+  padding-left: 35px;
+  font-size: 12px;
+}
+.time-entry-group .time-entry > svg {
+  left: 11px;
+  width: 15px;
+  height: 15px;
+}
+.time-preset,
+.custom-time-trigger {
+  width: 36px;
+  height: 42px;
+  min-width: 36px;
+  flex: 0 0 36px;
+  padding: 0;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.time-preset-active {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 16%, var(--secondary));
+  color: var(--primary);
+}
+.custom-time-trigger svg {
+  width: 17px;
+  height: 17px;
+}
+.record-shift-submit {
+  width: 100%;
+  height: 38px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 650;
+}
+.record-shift-submit svg {
+  width: 15px;
+  height: 15px;
+}
+.custom-time-field {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 18px;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.custom-time-field input {
+  width: 100%;
+  height: 46px;
+  border: 1px solid var(--input);
+  background: var(--secondary);
+  color: var(--foreground);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 16px;
+}
+@media (max-width: 360px) {
+  .time-entry-group .time-entry { gap: 5px; }
+  .time-preset,
+  .custom-time-trigger {
+    width: 33px;
+    min-width: 33px;
+    flex-basis: 33px;
+  }
+}
