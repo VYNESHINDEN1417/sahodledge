@@ -369,33 +369,62 @@ function Ledger({
       setNotice("Invalid backup. Select a Sahod Ledger JSON backup with unique, valid shifts.");
     }
   };
-  const shiftList = (list: Shift[]) =>
-    list.length ? (
+  const shiftList = (list: Shift[]) => {
+    const entries: Array<
+      | { kind: "shift"; date: string; key: string; shift: Shift }
+      | { kind: "sunday"; date: string; key: string }
+    > = list.map((shift) => ({
+      kind: "shift",
+      date: shift.date,
+      key: `${shift.date}-${shift.time_in}`,
+      shift,
+    }));
+    if (list.length > 0) {
+      const dates = list.map((shift) => shift.date).sort();
+      const cursor = new Date(`${dates[0]}T12:00:00Z`);
+      const last = new Date(`${dates[dates.length - 1]}T12:00:00Z`);
+      while (cursor <= last) {
+        if (cursor.getUTCDay() === 0) {
+          const sunday = cursor.toISOString().slice(0, 10);
+          entries.push({ kind: "sunday", date: sunday, key: `sunday-${sunday}` });
+        }
+        cursor.setUTCDate(cursor.getUTCDate() + 1);
+      }
+    }
+    entries.sort((a, b) => b.date.localeCompare(a.date) || (a.kind === "sunday" ? -1 : 1));
+
+    return list.length ? (
       <div className="shift-list">
-        {list.map((s) => (
-          <Button
-            key={`${s.date}-${s.time_in}`}
-            variant="shift"
-            onClick={() => {
-              setEditing(false);
-              setSelected(s);
-            }}
-          >
-            <span className="shift-date">
-              <strong>{dateLabel(s.date, { month: "short", day: "numeric" })}</strong>
-              <small className="shift-weekday">{dateLabel(s.date, { weekday: "long" })}</small>
-              <span>
-                {timeLabel(s.time_in, settings.time_format)} <span className="dash">–</span>{" "}
-                {timeLabel(s.time_out, settings.time_format)}
-                {s.note && <em>{s.note}</em>}
+        {entries.map((entry) =>
+          entry.kind === "sunday" ? (
+            <div className="sunday-separator" key={entry.key} role="separator">
+              <span>Sunday</span>
+            </div>
+          ) : (
+            <Button
+              key={entry.key}
+              variant="shift"
+              onClick={() => {
+                setEditing(false);
+                setSelected(entry.shift);
+              }}
+            >
+              <span className="shift-date">
+                <strong>{dateLabel(entry.shift.date, { month: "short", day: "numeric" })}</strong>
+                <small className="shift-weekday">{dateLabel(entry.shift.date, { weekday: "long" })}</small>
+                <span>
+                  {timeLabel(entry.shift.time_in, settings.time_format)} <span className="dash">–</span>{" "}
+                  {timeLabel(entry.shift.time_out, settings.time_format)}
+                  {entry.shift.note && <em>{entry.shift.note}</em>}
+                </span>
               </span>
-            </span>
-            <span className="shift-amount">
-              {money(calculate(s).total)}
-              <ChevronRight />
-            </span>
-          </Button>
-        ))}
+              <span className="shift-amount">
+                {money(calculate(entry.shift).total)}
+                <ChevronRight />
+              </span>
+            </Button>
+          ),
+        )}
       </div>
     ) : (
       <div className="empty-state">
@@ -403,6 +432,7 @@ function Ledger({
         <p>No shifts recorded in this cutoff.</p>
       </div>
     );
+  };
   return (
     <div className={`app-shell ${view === "home" ? "home-view" : ""}`}>
       <main className="main-content" ref={captureRef}>
