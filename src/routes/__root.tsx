@@ -128,6 +128,26 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `window.addEventListener("vite:preloadError", (event) => {
+              event.preventDefault();
+              const retryKey = "sahod-ledger-chunk-retry";
+              try {
+                if (!sessionStorage.getItem(retryKey)) {
+                  sessionStorage.setItem(retryKey, "1");
+                  const url = new URL(window.location.href);
+                  url.searchParams.set("_chunk_retry", String(Date.now()));
+                  window.location.replace(url.toString());
+                  return;
+                }
+                sessionStorage.removeItem(retryKey);
+              } catch {
+                window.location.reload();
+              }
+            });`,
+          }}
+        />
         <HeadContent />
       </head>
       <body>
