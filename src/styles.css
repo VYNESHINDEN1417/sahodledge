@@ -1189,24 +1189,20 @@ h2 {
   margin-top: 0;
   gap: 6px;
 }
-.time-entry-group .time-entry input {
-  min-width: 0;
-  flex: 1 1 auto;
-  height: 42px;
-  padding-left: 35px;
-  font-size: 12px;
+.time-entry-group .time-entry {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
 }
 .time-entry-group .time-entry > svg {
-  left: 11px;
-  width: 15px;
-  height: 15px;
+  display: none;
 }
 .time-preset,
 .custom-time-trigger {
-  width: 36px;
+  width: 42px;
   height: 42px;
-  min-width: 36px;
-  flex: 0 0 36px;
+  min-width: 42px;
+  flex: 0 0 42px;
   padding: 0;
   border-radius: 8px;
   font-size: 13px;
@@ -1253,8 +1249,8 @@ h2 {
   .time-entry-group .time-entry { gap: 5px; }
   .time-preset,
   .custom-time-trigger {
-    width: 33px;
-    min-width: 33px;
-    flex-basis: 33px;
+    width: 38px;
+    min-width: 38px;
+    flex-basis: 38px;
   }
 }
