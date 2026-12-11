@@ -432,6 +432,7 @@ function Ledger({
         <p>No shifts recorded in this cutoff.</p>
       </div>
     );
+  };
   return (
     <div className={`app-shell ${view === "home" ? "home-view" : ""}`}>
       <main className="main-content" ref={captureRef}>
