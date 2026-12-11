@@ -471,17 +471,7 @@ function Ledger({
               <section className="entry-section">
                 <div className="section-eyebrow">RECORD A SHIFT</div>
                 <div className="time-entry-group">
-                  <div className="time-entry">
-                    <Clock3 />
-                    <input
-                      aria-label="Time out"
-                      placeholder="Time out"
-                      value={timeOut}
-                      onChange={(e) => setTimeOut(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") submit();
-                      }}
-                    />
+                  <div className="time-entry time-shortcut-row">
                     {[
                       { label: "3", value: "3" },
                       { label: "5", value: "5" },
@@ -503,10 +493,9 @@ function Ledger({
                       type="button"
                       variant="outline"
                       className="custom-time-trigger"
-                      aria-label="Choose custom time"
+                      aria-label="Enter custom time"
                       onClick={() => {
-                        const parsed = parseTime(timeOut);
-                        setCustomTimeValue(parsed ?? "17:30");
+                        setCustomTimeValue(timeOut === "3" || timeOut === "5" || timeOut === "6" ? "" : timeOut);
                         setCustomTimeOpen(true);
                       }}
                     >
@@ -972,13 +961,22 @@ function Ledger({
       <Dialog open={customTimeOpen} onOpenChange={setCustomTimeOpen}>
         <DialogContent>
           <DialogTitle>Custom time out</DialogTitle>
-          <DialogDescription>Choose the exact time you finished your shift.</DialogDescription>
+          <DialogDescription>Type your time out, for example 7:30 PM or 19:30.</DialogDescription>
           <label className="custom-time-field">
             Time out
             <input
-              type="time"
+              type="text"
+              inputMode="text"
+              autoFocus
+              placeholder="e.g. 7:30 PM"
               value={customTimeValue}
               onChange={(e) => setCustomTimeValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && customTimeValue.trim()) {
+                  setTimeOut(customTimeValue.trim());
+                  setCustomTimeOpen(false);
+                }
+              }}
             />
           </label>
           <div className="dialog-actions">
@@ -986,9 +984,9 @@ function Ledger({
               Cancel
             </Button>
             <Button
-              disabled={!customTimeValue}
+              disabled={!customTimeValue.trim()}
               onClick={() => {
-                setTimeOut(customTimeValue);
+                setTimeOut(customTimeValue.trim());
                 setCustomTimeOpen(false);
               }}
             >
