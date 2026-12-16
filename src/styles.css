@@ -1345,12 +1345,12 @@ h2 {
 .payroll-total-values {
   display: flex;
   align-items: flex-end;
-  justify-content: flex-start;
+  justify-content: space-between;
   gap: clamp(18px, 6vw, 36px);
   width: 100%;
   min-width: 0;
 }
-.payroll-net-value,
+ .payroll-net-value,
 .payroll-gross-value {
   display: flex;
   flex-direction: column;
@@ -1358,6 +1358,7 @@ h2 {
   min-width: 0;
   gap: 5px;
 }
+ .payroll-net-value { align-items: flex-end; text-align: right; }
 .payroll-net-value > span,
 .payroll-gross-value > span {
   color: var(--muted-foreground);
