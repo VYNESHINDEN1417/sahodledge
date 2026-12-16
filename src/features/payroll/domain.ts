@@ -6,6 +6,7 @@ export const settingsSchema = z.object({
   regular_end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
   time_format: z.enum(["12", "24"]),
   multi_shift_enabled: z.boolean().default(false),
+  monthly_tax_deduction: z.number().min(0).max(1000000).default(308),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 export const defaults: Settings = {
@@ -15,6 +16,7 @@ export const defaults: Settings = {
   regular_end: "15:30",
   time_format: "12",
   multi_shift_enabled: false,
+  monthly_tax_deduction: 308,
 };
 export const shiftSchema = z
   .object({

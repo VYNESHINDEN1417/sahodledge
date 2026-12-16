@@ -217,6 +217,8 @@ function Ledger({
     setDraft(settings);
   }, [settings]);
   const current = inCutoff(shifts, today);
+  const deductionForPayday = (payday: string) =>
+    payday.slice(8) !== "10" ? 0 : payday < today ? 308 : settings.monthly_tax_deduction;
   const c = cutoff(today);
   const latest = current[0];
   const todayShifts = shifts.filter((s) => s.date === today);
@@ -613,7 +615,7 @@ function Ledger({
                     {cutoff(period).payday.slice(8) === "10" && (
                       <div className="payroll-net-value">
                         <span>AFTER TAX</span>
-                        <strong>{money(Math.max(0, sum(inCutoff(shifts, period)) - 308))}</strong>
+                        <strong>{money(Math.max(0, sum(inCutoff(shifts, period)) - deductionForPayday(cutoff(period).payday)))}</strong>
                       </div>
                     )}
                   </div>
@@ -649,7 +651,7 @@ function Ledger({
                         {p.payday.slice(8) === "10" && (
                           <div className="payroll-net-value">
                             <span>AFTER TAX</span>
-                            <strong>{money(Math.max(0, sum(p.shifts) - 308))}</strong>
+                            <strong>{money(Math.max(0, sum(p.shifts) - deductionForPayday(p.payday)))}</strong>
                           </div>
                         )}
                       </div>
@@ -775,6 +777,27 @@ function Ledger({
                     <option value="24">24-hour (07:00)</option>
                   </select>
                 </label>
+                <div className="settings-tax-group">
+                  <h3>Tax &amp; deductions</h3>
+                  <label>
+                    Monthly deduction for 10th payday
+                    <span className="input-unit">
+                      PHP
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={draft.monthly_tax_deduction}
+                        onChange={(e) =>
+                          setDraft({ ...draft, monthly_tax_deduction: Number(e.target.value) })
+                        }
+                      />
+                    </span>
+                  </label>
+                  <p className="page-subtitle">
+                    This amount is deducted from cutoffs paid on the 10th. Changes apply to the current and upcoming 10th paydays; past paydays keep the previous ₱308 calculation.
+                  </p>
+                </div>
                 <label className="setting-toggle">
                   <input
                     type="checkbox"

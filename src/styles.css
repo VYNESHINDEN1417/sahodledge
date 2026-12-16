@@ -1391,3 +1391,24 @@ h2 {
   .payroll-net-value > strong { font-size: 19px; }
   .payroll-gross-value > strong { font-size: 21px; }
 }
+
+
+.settings-tax-group {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--card) 78%, transparent);
+}
+.settings-tax-group h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 650;
+}
+.settings-tax-group .page-subtitle {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.55;
+}
