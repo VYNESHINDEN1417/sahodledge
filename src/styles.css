@@ -1339,3 +1339,54 @@ h2 {
 .home-view .breakdown-section .section-heading {
   margin-bottom: 5px;
 }
+
+
+/* Net pay is shown only for cutoffs paid on the 10th, after the monthly deduction. */
+.payroll-total-values {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  gap: clamp(18px, 6vw, 36px);
+  width: 100%;
+  min-width: 0;
+}
+.payroll-net-value,
+.payroll-gross-value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 5px;
+}
+.payroll-net-value > span,
+.payroll-gross-value > span {
+  color: var(--muted-foreground);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+.payroll-net-value > strong {
+  color: var(--success);
+  font-size: clamp(20px, 5.5vw, 25px);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.payroll-gross-value > strong {
+  font-size: clamp(22px, 6vw, 28px);
+  font-weight: 650;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.payroll-detail-heading .payroll-total-values {
+  margin: 8px 0 14px;
+}
+.payroll-detail-heading .payroll-gross-value h2 {
+  margin: 0;
+  font-size: 36px;
+}
+@media (max-width: 360px) {
+  .payroll-total-values { gap: 14px; }
+  .payroll-net-value > strong { font-size: 19px; }
+  .payroll-gross-value > strong { font-size: 21px; }
+}
