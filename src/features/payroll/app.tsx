@@ -612,7 +612,7 @@ function Ledger({
                       <span>EXPECTED TOTAL</span>
                       <h2>{money(sum(inCutoff(shifts, period)))}</h2>
                     </div>
-                    {cutoff(period).payday.slice(8) === "10" && (
+                    {cutoff(period).payday.slice(8) === "10" && cutoff(period).end < today && (
                       <div className="payroll-net-value">
                         <span>AFTER TAX</span>
                         <strong>{money(Math.max(0, sum(inCutoff(shifts, period)) - deductionForPayday(cutoff(period).payday)))}</strong>
@@ -648,7 +648,7 @@ function Ledger({
                           <span>EXPECTED TOTAL</span>
                           <strong>{money(sum(p.shifts))}</strong>
                         </div>
-                        {p.payday.slice(8) === "10" && (
+                        {p.payday.slice(8) === "10" && p.end < today && (
                           <div className="payroll-net-value">
                             <span>AFTER TAX</span>
                             <strong>{money(Math.max(0, sum(p.shifts) - deductionForPayday(p.payday)))}</strong>
