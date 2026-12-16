@@ -605,7 +605,18 @@ function Ledger({
                 </Button>
                 <div className="payroll-detail-heading">
                   <span className="section-eyebrow">PAYROLL TOTAL</span>
-                  <h2>{money(sum(inCutoff(shifts, period)))}</h2>
+                  <div className="payroll-total-values">
+                    {cutoff(period).payday.slice(8) === "10" && (
+                      <div className="payroll-net-value">
+                        <span>AFTER TAX</span>
+                        <strong>{money(Math.max(0, sum(inCutoff(shifts, period)) - 308))}</strong>
+                      </div>
+                    )}
+                    <div className="payroll-gross-value">
+                      <span>EXPECTED TOTAL</span>
+                      <h2>{money(sum(inCutoff(shifts, period)))}</h2>
+                    </div>
+                  </div>
                   <p>
                     {dateLabel(cutoff(period).start)} – {dateLabel(cutoff(period).end)}
                   </p>
@@ -630,7 +641,18 @@ function Ledger({
                         </span>
                         <ChevronRight />
                       </div>
-                      <strong>{money(sum(p.shifts))}</strong>
+                      <div className="payroll-total-values">
+                        {p.payday.slice(8) === "10" && (
+                          <div className="payroll-net-value">
+                            <span>AFTER TAX</span>
+                            <strong>{money(Math.max(0, sum(p.shifts) - 308))}</strong>
+                          </div>
+                        )}
+                        <div className="payroll-gross-value">
+                          <span>EXPECTED TOTAL</span>
+                          <strong>{money(sum(p.shifts))}</strong>
+                        </div>
+                      </div>
                       <div className="payroll-card-bottom">
                         <span>
                           {p.shifts.length} shifts{p.start === c.start && <em>Active cutoff</em>}
