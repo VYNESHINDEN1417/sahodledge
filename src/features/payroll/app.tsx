@@ -606,16 +606,16 @@ function Ledger({
                 <div className="payroll-detail-heading">
                   <span className="section-eyebrow">PAYROLL TOTAL</span>
                   <div className="payroll-total-values">
+                    <div className="payroll-gross-value">
+                      <span>EXPECTED TOTAL</span>
+                      <h2>{money(sum(inCutoff(shifts, period)))}</h2>
+                    </div>
                     {cutoff(period).payday.slice(8) === "10" && (
                       <div className="payroll-net-value">
                         <span>AFTER TAX</span>
                         <strong>{money(Math.max(0, sum(inCutoff(shifts, period)) - 308))}</strong>
                       </div>
                     )}
-                    <div className="payroll-gross-value">
-                      <span>EXPECTED TOTAL</span>
-                      <h2>{money(sum(inCutoff(shifts, period)))}</h2>
-                    </div>
                   </div>
                   <p>
                     {dateLabel(cutoff(period).start)} – {dateLabel(cutoff(period).end)}
@@ -642,16 +642,16 @@ function Ledger({
                         <ChevronRight />
                       </div>
                       <div className="payroll-total-values">
+                        <div className="payroll-gross-value">
+                          <span>EXPECTED TOTAL</span>
+                          <strong>{money(sum(p.shifts))}</strong>
+                        </div>
                         {p.payday.slice(8) === "10" && (
                           <div className="payroll-net-value">
                             <span>AFTER TAX</span>
                             <strong>{money(Math.max(0, sum(p.shifts) - 308))}</strong>
                           </div>
                         )}
-                        <div className="payroll-gross-value">
-                          <span>EXPECTED TOTAL</span>
-                          <strong>{money(sum(p.shifts))}</strong>
-                        </div>
                       </div>
                       <div className="payroll-card-bottom">
                         <span>
