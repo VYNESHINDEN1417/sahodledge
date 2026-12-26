@@ -594,6 +594,12 @@ function Ledger({
           <>
             <div className="page-heading">
               <h1>Payrolls</h1>
+              <Button asChild variant="outline">
+                <Link to="/completed">
+                  <ClipboardList />
+                  Completed
+                </Link>
+              </Button>
               <Button variant="outline" onClick={async () => (await import("./pdf")).exportPDF(shifts, true)}>
                 <Download />
                 Export all
@@ -676,6 +682,12 @@ function Ledger({
         )}
         {view === "completed" && (
           <>
+            <Button asChild variant="ghost" className="back-control">
+              <Link to="/payrolls">
+                <ArrowLeft />
+                All payrolls
+              </Link>
+            </Button>
             <div className="page-heading">
               <h1>Completed shifts</h1>
               <Button variant="outline" onClick={async () => (await import("./pdf")).exportPDF(current)}>
@@ -875,7 +887,6 @@ function Ledger({
           [
             { to: "/", label: "Home", icon: Home, key: "home" },
             { to: "/payrolls", label: "Payrolls", icon: Wallet, key: "payrolls" },
-            { to: "/completed", label: "Completed", icon: ClipboardList, key: "completed" },
             { to: "/settings", label: "Settings", icon: SettingsIcon, key: "settings" },
           ] as const
         ).map((item) => (
@@ -883,7 +894,7 @@ function Ledger({
             asChild
             variant="nav"
             key={item.key}
-            className={view === item.key ? "nav-active" : ""}
+            className={view === item.key || (view === "completed" && item.key === "payrolls") ? "nav-active" : ""}
           >
             <Link to={item.to}>
               <item.icon />
