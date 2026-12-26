@@ -68,7 +68,8 @@ export function ExpensesApp() {
   const totalEarned = Math.round(cutoffShifts.reduce((total, item) => total + calculate(item).total, 0) * 100) / 100;
   const remainingPay = Math.round((totalEarned - totalExpenses) * 100) / 100;
   const cutoffStarts = [...new Set([cutoff(today).start, ...expenses.map((item) => cutoff(item.expense_date).start), ...shifts.map((item) => cutoff(item.date).start)])].sort((a, b) => b.localeCompare(a));
-  const days = makeDays(activeCutoff.start, activeCutoff.end);
+  const visibleEnd = selectedStart === cutoff(today).start ? today : activeCutoff.end;
+  const days = makeDays(activeCutoff.start, visibleEnd);
   const expensesByDate = useMemo(() => {
     const grouped: Record<string, Expense[]> = {};
     for (const item of cutoffExpenses) (grouped[item.expense_date] ??= []).push(item);
