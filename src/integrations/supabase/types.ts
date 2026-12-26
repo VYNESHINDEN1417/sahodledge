@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      payroll_expenses: {
+        Row: { amount: number; created_at: string; description: string; expense_date: string; id: number; updated_at: string; user_id: string }
+        Insert: { amount: number; created_at?: string; description: string; expense_date: string; id?: number; updated_at?: string; user_id?: string }
+        Update: { amount?: number; created_at?: string; description?: string; expense_date?: string; id?: number; updated_at?: string; user_id?: string }
+        Relationships: []
+      }
       payroll_seed: {
         Row: {
           date: string

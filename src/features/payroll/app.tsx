@@ -4,6 +4,7 @@ import { useQueryClient, useSuspenseQuery, queryOptions } from "@tanstack/react-
 import {
   Home,
   Wallet,
+  Receipt,
   Settings as SettingsIcon,
   Plus,
   ChevronRight,
@@ -886,6 +887,7 @@ function Ledger({
           [
             { to: "/", label: "Home", icon: Home, key: "home" },
             { to: "/payrolls", label: "Payrolls", icon: Wallet, key: "payrolls" },
+            { to: "/expenses", label: "Expenses", icon: Receipt, key: "expenses" },
             { to: "/settings", label: "Settings", icon: SettingsIcon, key: "settings" },
           ] as const
         ).map((item) => (

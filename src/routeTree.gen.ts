@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CompletedRouteImport } from './routes/completed'
 import { Route as PayrollsRouteImport } from './routes/payrolls'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as ExpensesRouteImport } from './routes/expenses'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -29,6 +30,11 @@ const PayrollsRoute = PayrollsRouteImport.update({
   path: '/payrolls',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ExpensesRoute = ExpensesRouteImport.update({
+  id: '/expenses',
+  path: '/expenses',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -38,12 +44,14 @@ const SettingsRoute = SettingsRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/completed': typeof CompletedRoute
+  '/expenses': typeof ExpensesRoute
   '/payrolls': typeof PayrollsRoute
   '/settings': typeof SettingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/completed': typeof CompletedRoute
+  '/expenses': typeof ExpensesRoute
   '/payrolls': typeof PayrollsRoute
   '/settings': typeof SettingsRoute
 }
@@ -51,21 +59,23 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/completed': typeof CompletedRoute
+  '/expenses': typeof ExpensesRoute
   '/payrolls': typeof PayrollsRoute
   '/settings': typeof SettingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/completed' | '/payrolls' | '/settings'
+  fullPaths: '/' | '/completed' | '/expenses' | '/payrolls' | '/settings'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/completed' | '/payrolls' | '/settings'
-  id: '__root__' | '/' | '/completed' | '/payrolls' | '/settings'
+  to: '/' | '/completed' | '/expenses' | '/payrolls' | '/settings'
+  id: '__root__' | '/' | '/completed' | '/expenses' | '/payrolls' | '/settings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CompletedRoute: typeof CompletedRoute
   PayrollsRoute: typeof PayrollsRoute
+  ExpensesRoute: typeof ExpensesRoute
   SettingsRoute: typeof SettingsRoute
 }
 
@@ -92,6 +102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PayrollsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/expenses': {
+      id: '/expenses'
+      path: '/expenses'
+      fullPath: '/expenses'
+      preLoaderRoute: typeof ExpensesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings': {
       id: '/settings'
       path: '/settings'
@@ -106,6 +123,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CompletedRoute: CompletedRoute,
   PayrollsRoute: PayrollsRoute,
+  ExpensesRoute: ExpensesRoute,
   SettingsRoute: SettingsRoute,
 }
 export const routeTree = rootRouteImport
