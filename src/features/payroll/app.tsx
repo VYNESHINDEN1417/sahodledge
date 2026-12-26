@@ -690,16 +690,15 @@ function Ledger({
             </Button>
             <div className="page-heading">
               <h1>Completed shifts</h1>
-              <Button variant="outline" onClick={async () => (await import("./pdf")).exportPDF(current)}>
+              <Button variant="outline" onClick={async () => (await import("./pdf")).exportPDF(shifts, true)}>
                 <Download />
-                Export PDF
+                Export all
               </Button>
             </div>
             <p className="page-subtitle">
-              Active cutoff · {dateLabel(c.start, { month: "short", day: "numeric" })} –{" "}
-              {dateLabel(c.end)}
+              All recorded shifts · {shifts.length} shifts · Total earned {money(sum(shifts))}
             </p>
-            {shiftList(current)}
+            {shiftList(shifts)}
           </>
         )}
         {view === "settings" && (
