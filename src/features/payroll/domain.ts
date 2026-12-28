@@ -82,6 +82,8 @@ export function cutoff(date: string) {
       : stamp(month === 12 ? year + 1 : year, month === 12 ? 1 : month + 1, 10),
   };
 }
+export const isTaxPayday = (payday: string) => /^\d{4}-\d{2}-10$/.test(payday);
+export const isTaxCutoff = (date: string) => isTaxPayday(cutoff(date).payday);
 export const inCutoff = (shifts: Shift[], date: string) => {
   const c = cutoff(date);
   return shifts
