@@ -30,6 +30,7 @@ import {
   cutoff,
   dateLabel,
   inCutoff,
+  isTaxPayday,
   manilaToday,
   money,
   parseTime,
@@ -224,9 +225,10 @@ function Ledger({
     setDraft(settings);
   }, [settings]);
   const current = inCutoff(shifts, today);
-  const deductionForPayday = (payday: string) =>
-    payday.slice(8) !== "10" ? 0 : payday < today ? 308 : settings.monthly_tax_deduction;
   const c = cutoff(today);
+  const isTaxCutoff = isTaxPayday(c.payday);
+  const deductionForPayday = (payday: string) =>
+    !isTaxPayday(payday) ? 0 : payday < today ? 308 : settings.monthly_tax_deduction;
   const latest = current[0];
   const todayShifts = shifts.filter((s) => s.date === today);
   const activeShift = shifts.find((s) => s.date === date);
@@ -476,6 +478,11 @@ function Ledger({
                 Payday <strong>{dateLabel(c.payday, { month: "short", day: "numeric" })}</strong>
               </span>
             </div>
+            {isTaxCutoff && (
+              <div className="tax-banner" role="note" aria-label="Tax applies to this cutoff">
+                <span aria-hidden="true">⚠</span> Tax!!!!
+              </div>
+            )}
             {canRecordShift && (
               <section className="entry-section">
                 <div className="section-eyebrow">RECORD A SHIFT</div>
