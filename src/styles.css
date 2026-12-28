@@ -1474,3 +1474,6 @@ h2 {
 .expenses-view .bottom-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-height: 720px) { .expenses-view .expenses-main { gap: 7px; padding-top: 8px; } .expense-total-panel { padding: 10px 13px 8px; } .expense-total-panel > strong { font-size: 27px; } .expense-remaining-row { margin-top: 7px; padding-top: 6px; } .expense-add-panel { padding: 8px 10px; } .expense-day-toggle { min-height: 43px; } }
 @media (min-width: 768px) { .expenses-view { padding-left: 40px; padding-right: 40px; } .expenses-view .expenses-main { padding-top: 24px; } }
+
+.tax-banner { display: inline-flex; align-items: center; align-self: flex-start; gap: 5px; width: fit-content; margin: 7px 0 0 2px; padding: 4px 9px; border: 1px solid rgb(245 158 11 / 38%); border-radius: 999px; background: rgb(245 158 11 / 13%); color: #fbbf24; font-size: 10px; font-weight: 800; line-height: 1.2; letter-spacing: .035em; }
+.tax-banner span { font-size: 10px; }
