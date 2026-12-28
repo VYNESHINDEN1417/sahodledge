@@ -453,6 +453,11 @@ function Ledger({
           <>
             <div className="page-heading">
               <h1>Payroll</h1>
+              {isTaxCutoff && (
+                <div className="tax-banner tax-banner-header" role="note" aria-label="Tax applies to this cutoff">
+                  <span aria-hidden="true">⚠</span> Tax!!!!
+                </div>
+              )}
             </div>
             <section className="earnings-panel" aria-label="Earnings">
               <div className="earnings-inner">
@@ -478,11 +483,6 @@ function Ledger({
                 Payday <strong>{dateLabel(c.payday, { month: "short", day: "numeric" })}</strong>
               </span>
             </div>
-            {isTaxCutoff && (
-              <div className="tax-banner" role="note" aria-label="Tax applies to this cutoff">
-                <span aria-hidden="true">⚠</span> Tax!!!!
-              </div>
-            )}
             {canRecordShift && (
               <section className="entry-section">
                 <div className="section-eyebrow">RECORD A SHIFT</div>
