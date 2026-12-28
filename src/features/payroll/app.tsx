@@ -353,7 +353,8 @@ function Ledger({
     }
   };
   const downloadBackup = () => {
-    const blob = new Blob([JSON.stringify({ version: 1, settings, shifts }, null, 2)], {      type: "application/json",
+    const blob = new Blob([JSON.stringify({ version: 1, settings, shifts }, null, 2)], {
+      type: "application/json",
     });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -712,7 +713,8 @@ function Ledger({
               </Button>
             </div>
             <p className="page-subtitle">
-              All recorded shifts · {shifts.length} shifts · Total earned {money(sum(shifts))}            </p>
+              All recorded shifts · {shifts.length} shifts · Total earned {money(sum(shifts))}
+            </p>
             {shiftList(shifts)}
           </>
         )}
@@ -1112,3 +1114,51 @@ function Breakdown({
   const total = calculations.reduce((value, item) => value + item.total, 0);
   const regularTotal = items.reduce((value, item) => value + item.regular, 0);
   const overtimeTotal = calculations.reduce((value, item) => value + item.overtime, 0);
+  const overtimeMinutes = calculations.reduce((value, item) => value + item.overtimeMinutes, 0);
+  const duration = items.length
+    ? `${Math.floor(overtimeMinutes / 60)}h ${overtimeMinutes % 60}m`
+    : "-";
+  const firstShift = items[0] ?? null;
+  return (
+    <dl className="breakdown-grid">
+      <div>
+        <dt>Date</dt>
+        <dd>{dateLabel(date, { month: "short", day: "numeric", year: "numeric" })}</dd>
+      </div>
+      <div>
+        <dt>Start time</dt>
+        <dd>
+          {items.length > 1
+            ? "Multiple shifts"
+            : timeLabel(firstShift?.time_in ?? settings.time_in, settings.time_format)}
+        </dd>
+      </div>
+      <div>
+        <dt>Time out</dt>
+        <dd>
+          {items.length > 1
+            ? "Multiple shifts"
+            : firstShift
+              ? timeLabel(firstShift.time_out, settings.time_format)
+              : "-"}
+        </dd>
+      </div>
+      <div>
+        <dt>Regular salary</dt>
+        <dd>{items.length ? money(regularTotal) : "-"}</dd>
+      </div>
+      <div>
+        <dt>Overtime duration</dt>
+        <dd>{duration}</dd>
+      </div>
+      <div>
+        <dt>Overtime earnings</dt>
+        <dd>{items.length ? money(overtimeTotal) : "-"}</dd>
+      </div>
+      <div className="breakdown-total">
+        <dt>{date === manilaToday() ? "Today's total" : "Daily total"}</dt>
+        <dd>{money(total)}</dd>
+      </div>
+    </dl>
+  );
+}
