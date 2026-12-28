@@ -95,9 +95,11 @@ const sharedLedgerQuery = queryOptions({
         .order("date", { ascending: false })
         .order("time_in", { ascending: false }),
       supabase.from("payroll_settings").select("*").eq("user_id", SINGLE_USER_ID).maybeSingle(),
+      supabase.from("payroll_final_salaries").select("cutoff_start,amount,note").eq("user_id", SINGLE_USER_ID),
     ]);
     if (shiftsResult.error) throw shiftsResult.error;
     if (settingsResult.error) throw settingsResult.error;
+    if (finalSalariesResult.error) throw finalSalariesResult.error;
 
     let settingsRow = settingsResult.data;
     if (!settingsRow) {
@@ -113,6 +115,7 @@ const sharedLedgerQuery = queryOptions({
     return {
       shifts: shiftsResult.data.map((shift) => shiftSchema.parse(shift)),
       settings: settingsSchema.parse(settingsRow),
+      finalSalaries: finalSalariesResult.data ?? [],
     };
   },
 });
@@ -124,6 +127,7 @@ export function PayrollApp({ view }: { view: View }) {
         view={view}
         shifts={data.shifts}
         settings={data.settings}
+        finalSalaries={data.finalSalaries}
         user={{ id: SINGLE_USER_ID }}
         ready
       />
@@ -152,12 +156,14 @@ function Ledger({
   view,
   shifts,
   settings,
+  finalSalaries,
   user,
   ready,
 }: {
   view: View;
   shifts: Shift[];
   settings: Settings;
+  finalSalaries: Array<{ cutoff_start: string; amount: number | string; note: string }>;
   user: { id: string } | null;
   ready: boolean;
 }) {
@@ -618,12 +624,17 @@ function Ledger({
                       <span>EXPECTED TOTAL</span>
                       <h2>{money(sum(inCutoff(shifts, period)))}</h2>
                     </div>
-                    {cutoff(period).payday.slice(8) === "10" && cutoff(period).end < today && (
+                    {cutoff(period).payday.slice(8) === "10" && cutoff(period).end < today ? (
                       <div className="payroll-net-value">
-                        <span>FINAL SALARY</span>
+                        <span>AFTER TAX</span>
                         <strong>{money(Math.max(0, sum(inCutoff(shifts, period)) - deductionForPayday(cutoff(period).payday)))}</strong>
                       </div>
-                    )}
+                    ) : finalSalaries.some((item) => item.cutoff_start === cutoff(period).start) ? (
+                      <div className="payroll-net-value">
+                        <span>FINAL SALARY</span>
+                        <strong>{money(Number(finalSalaries.find((item) => item.cutoff_start === cutoff(period).start)?.amount ?? 0))}</strong>
+                      </div>
+                    ) : null}
                   </div>
                   <p>
                     {dateLabel(cutoff(period).start)} – {dateLabel(cutoff(period).end)}
@@ -654,12 +665,17 @@ function Ledger({
                           <span>EXPECTED TOTAL</span>
                           <strong>{money(sum(p.shifts))}</strong>
                         </div>
-                        {p.payday.slice(8) === "10" && p.end < today && (
+                        {p.payday.slice(8) === "10" && p.end < today ? (
                           <div className="payroll-net-value">
-                            <span>FINAL SALARY</span>
+                            <span>AFTER TAX</span>
                             <strong>{money(Math.max(0, sum(p.shifts) - deductionForPayday(p.payday)))}</strong>
                           </div>
-                        )}
+                        ) : finalSalaries.some((item) => item.cutoff_start === p.start) ? (
+                          <div className="payroll-net-value">
+                            <span>FINAL SALARY</span>
+                            <strong>{money(Number(finalSalaries.find((item) => item.cutoff_start === p.start)?.amount ?? 0))}</strong>
+                          </div>
+                        ) : null}
                       </div>
                       <div className="payroll-card-bottom">
                         <span>
