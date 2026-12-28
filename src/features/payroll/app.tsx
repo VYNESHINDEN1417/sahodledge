@@ -87,7 +87,7 @@ const sharedLedgerQuery = queryOptions({
   retry: 1,
   retryDelay: 500,
   queryFn: async () => {
-    const [shiftsResult, settingsResult] = await Promise.all([
+    const [shiftsResult, settingsResult, finalSalariesResult] = await Promise.all([
       supabase
         .from("payroll_shifts")
         .select("date,time_in,time_out,regular,overtime_rate,regular_end,note")
