@@ -6,6 +6,8 @@ import {
   cutoff,
   defaults,
   inCutoff,
+  isTaxCutoff,
+  isTaxPayday,
   minutes,
   parseTime,
   periods,
@@ -80,6 +82,12 @@ describe("Payroll rules", () => {
     }));
   it("rolls December payday into next year", () =>
     expect(cutoff("2026-12-31").payday).toBe("2027-01-10"));
+  it("applies tax only when the cutoff payday falls on the 10th", () => {
+    expect(isTaxCutoff("2026-11-20")).toBe(true);
+    expect(isTaxCutoff("2026-12-15")).toBe(false);
+    expect(isTaxPayday("2027-01-10")).toBe(true);
+    expect(isTaxPayday("2027-01-25")).toBe(false);
+  });
   it("imports exactly twelve unique actual shifts", () => {
     expect(seed).toHaveLength(12);
     expect(new Set(seed.map((s) => s.date)).size).toBe(12);
