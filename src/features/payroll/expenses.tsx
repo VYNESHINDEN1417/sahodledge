@@ -65,6 +65,23 @@ export function ExpensesApp() {
   const cutoffExpenses = useMemo(() => expenses.filter((item) => item.expense_date >= activeCutoff.start && item.expense_date <= activeCutoff.end), [expenses, activeCutoff.start, activeCutoff.end]);
   const cutoffShifts = useMemo(() => shifts.filter((item) => item.date >= activeCutoff.start && item.date <= activeCutoff.end), [shifts, activeCutoff.start, activeCutoff.end]);
   const totalExpenses = Math.round(cutoffExpenses.reduce((total, item) => total + item.amount, 0) * 100) / 100;
+  const expenseSlices = useMemo(() => {
+    const grouped = new Map<string, number>();
+    for (const item of cutoffExpenses) grouped.set(item.description.trim(), (grouped.get(item.description.trim()) ?? 0) + item.amount);
+    const sorted = [...grouped.entries()].sort((left, right) => right[1] - left[1]);
+    const visible = sorted.length > 4 ? [...sorted.slice(0, 3), ["Other", sorted.slice(3).reduce((sum, item) => sum + item[1], 0)] as [string, number]] : sorted;
+    const colors = ["#60a5fa", "#f59e0b", "#34d399", "#c084fc"];
+    let offset = 0;
+    return visible.map(([label, value], index) => {
+      const percentage = totalExpenses > 0 ? (value / totalExpenses) * 100 : 0;
+      const slice = { label, value, percentage, color: colors[index % colors.length], start: offset, end: offset + percentage };
+      offset += percentage;
+      return slice;
+    });
+  }, [cutoffExpenses, totalExpenses]);
+  const expensePie = expenseSlices.length
+    ? `conic-gradient(${expenseSlices.map((slice) => `${slice.color} ${slice.start}% ${slice.end}%`).join(", ")})`
+    : "conic-gradient(var(--muted) 0% 100%)";
   const totalEarned = Math.round(cutoffShifts.reduce((total, item) => total + calculate(item).total, 0) * 100) / 100;
   const remainingPay = Math.round((totalEarned - totalExpenses) * 100) / 100;
   const cutoffStarts = [...new Set([cutoff(today).start, ...expenses.map((item) => cutoff(item.expense_date).start), ...shifts.map((item) => cutoff(item.date).start)])].sort((a, b) => b.localeCompare(a));
@@ -131,14 +148,26 @@ export function ExpensesApp() {
           </label>
         </div>
         <section className="expense-total-panel" aria-label="Total expenses this cutoff">
-          <p>TOTAL EXPENSES THIS CUTOFF</p>
-          <strong>{money(totalExpenses)}</strong>
-          <div className="expense-total-meta">
-            <span>{dateLabel(activeCutoff.start, { month: "short", day: "numeric" })} – {dateLabel(activeCutoff.end, { month: "short", day: "numeric", year: "numeric" })}</span>
-            <span>{cutoffExpenses.length} {cutoffExpenses.length === 1 ? "expense" : "expenses"}</span>
+          <div className="expense-total-copy">
+            <p>TOTAL EXPENSES THIS CUTOFF</p>
+            <strong>{money(totalExpenses)}</strong>
+            <div className="expense-total-meta">
+              <span>{dateLabel(activeCutoff.start, { month: "short", day: "numeric" })} – {dateLabel(activeCutoff.end, { month: "short", day: "numeric", year: "numeric" })}</span>
+              <span>{cutoffExpenses.length} {cutoffExpenses.length === 1 ? "expense" : "expenses"}</span>
+            </div>
+            <div className="expense-remaining-row"><span>REMAINING PAY</span><strong className={remainingPay < 0 ? "is-negative" : ""}>{money(remainingPay)}</strong></div>
+            <div className="expense-earned-row"><span>Earned {money(totalEarned)}</span><span>Less expenses {money(totalExpenses)}</span></div>
           </div>
-          <div className="expense-remaining-row"><span>REMAINING PAY</span><strong className={remainingPay < 0 ? "is-negative" : ""}>{money(remainingPay)}</strong></div>
-          <div className="expense-earned-row"><span>Earned {money(totalEarned)}</span><span>Less expenses {money(totalExpenses)}</span></div>
+          <div className="expense-breakdown" aria-label="Expense breakdown by description">
+            <span className="expense-breakdown-title">SPENDING MIX</span>
+            <div className="expense-pie" role="img" aria-label={expenseSlices.length ? expenseSlices.map((slice) => `${slice.label}: ${Math.round(slice.percentage)} percent`).join(", ") : "No expenses yet"} style={{ background: expensePie }} />
+            <div className="expense-pie-legend">
+              {expenseSlices.slice(0, 4).map((slice) => (
+                <span key={slice.label}><i style={{ background: slice.color }} /> <b>{slice.label}</b><small>{Math.round(slice.percentage)}%</small></span>
+              ))}
+              {!expenseSlices.length && <small>No data yet</small>}
+            </div>
+          </div>
         </section>
         {addPanelVisible && (
           <section className="expense-add-panel">
