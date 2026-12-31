@@ -1550,3 +1550,77 @@ h2 {
   .expense-day-entry-form { padding: 8px; }
   .expense-day-entry-actions button { padding: 0 7px; font-size: 9px; }
 }
+
+
+/* Larger cutoff expense summary and a genuinely readable category pie chart. */
+.expense-total-panel {
+  grid-template-columns: minmax(0, 1fr) minmax(132px, 42%);
+  gap: 14px;
+  padding: 20px 17px 17px;
+}
+.expense-breakdown {
+  gap: 9px;
+  padding-left: 12px;
+}
+.expense-pie {
+  width: 116px;
+  height: 116px;
+  flex-basis: 116px;
+}
+.expense-pie-legend {
+  gap: 5px;
+}
+.expense-pie-legend i {
+  width: 8px;
+  height: 8px;
+  flex-basis: 8px;
+}
+.expense-pie-legend b,
+.expense-pie-legend small {
+  font-size: 8px;
+}
+.expense-total-copy > p {
+  font-size: 10px;
+}
+.expense-total-copy > strong {
+  font-size: clamp(29px, 7.5vw, 37px);
+}
+.expense-remaining-row {
+  margin-top: 13px;
+  padding-top: 11px;
+}
+.expense-remaining-row span {
+  font-size: 10px;
+}
+.expense-remaining-row strong {
+  font-size: 18px;
+}
+@media (max-height: 720px) {
+  .expense-total-panel {
+    padding: 16px 14px 13px;
+  }
+  .expense-pie {
+    width: 104px;
+    height: 104px;
+    flex-basis: 104px;
+  }
+}
+@media (max-width: 380px) {
+  .expense-total-panel {
+    grid-template-columns: minmax(0, 1fr) 126px;
+    gap: 9px;
+    padding: 16px 11px 13px;
+  }
+  .expense-breakdown {
+    padding-left: 8px;
+  }
+  .expense-pie {
+    width: 108px;
+    height: 108px;
+    flex-basis: 108px;
+  }
+  .expense-pie-legend b,
+  .expense-pie-legend small {
+    font-size: 7px;
+  }
+}
