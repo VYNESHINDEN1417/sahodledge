@@ -1624,3 +1624,42 @@ h2 {
     font-size: 7px;
   }
 }
+
+
+/* Compact two-way commute selector for transport expenses. */
+.transport-direction-field {
+  display: grid;
+  gap: 5px;
+}
+.transport-direction-field > span {
+  color: var(--muted-foreground);
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: .08em;
+}
+.transport-direction-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--secondary);
+}
+.transport-direction-toggle button {
+  min-height: 34px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 10px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .16s ease, color .16s ease, box-shadow .16s ease;
+}
+.transport-direction-toggle button[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 16%);
+}
