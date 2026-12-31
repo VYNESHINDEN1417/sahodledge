@@ -1452,8 +1452,8 @@ h2 {
 .expense-pie-legend i { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; }
 .expense-pie-legend b { min-width: 0; flex: 1; overflow: hidden; color: var(--muted-foreground); font-size: 7px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
 .expense-pie-legend small { color: var(--foreground); font-size: 7px; font-variant-numeric: tabular-nums; }
-.expense-total-panel > p { margin: 0; color: var(--muted-foreground); font-size: 9px; font-weight: 700; letter-spacing: .1em; }
-.expense-total-panel > strong { display: block; margin-top: 3px; color: var(--foreground); font-size: clamp(27px, 7vw, 34px); line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.expense-total-copy > p { margin: 0; color: var(--muted-foreground); font-size: 9px; font-weight: 700; letter-spacing: .1em; }
+.expense-total-copy > strong { display: block; margin-top: 3px; color: var(--foreground); font-size: clamp(27px, 7vw, 34px); line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .expense-total-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; color: var(--muted-foreground); font-size: 9px; }
 .expense-remaining-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border); }
 .expense-remaining-row span { color: var(--muted-foreground); font-size: 9px; font-weight: 700; letter-spacing: .08em; }
