@@ -383,38 +383,70 @@ function Ledger({
     }
   };
   const shiftList = (list: Shift[]) => {
-    const entries = [...list].sort((a, b) => b.date.localeCompare(a.date) || b.time_in.localeCompare(a.time_in));
+    const entries: Array<
+      | { kind: "shift"; date: string; key: string; shift: Shift }
+      | { kind: "sunday"; date: string; key: string }
+    > = list.map((shift) => ({
+      kind: "shift",
+      date: shift.date,
+      key: `${shift.date}-${shift.time_in}`,
+      shift,
+    }));
+
+    if (list.length > 0) {
+      const dates = list.map((shift) => shift.date).sort();
+      const cursor = new Date(`${dates[0]}T12:00:00Z`);
+      const last = new Date(`${dates[dates.length - 1]}T12:00:00Z`);
+      while (cursor <= last) {
+        if (cursor.getUTCDay() === 0) {
+          const sunday = cursor.toISOString().slice(0, 10);
+          const hasSundayShift = list.some((shift) => shift.date === sunday);
+          if (!hasSundayShift) {
+            entries.push({ kind: "sunday", date: sunday, key: `sunday-${sunday}` });
+          }
+        }
+        cursor.setUTCDate(cursor.getUTCDate() + 1);
+      }
+    }
+
+    entries.sort((a, b) =>
+      b.date.localeCompare(a.date) ||
+      (a.kind === "sunday" ? -1 : b.kind === "sunday" ? 1 : b.shift.time_in.localeCompare(a.shift.time_in)),
+    );
 
     return list.length ? (
       <div className="shift-list">
-        {entries.map((shift) => {
-          const isSunday = new Date(`${shift.date}T12:00:00Z`).getUTCDay() === 0;
-          return (
+        {entries.map((entry) =>
+          entry.kind === "sunday" ? (
+            <div className="sunday-separator" key={entry.key} role="separator">
+              <span>Sunday</span>
+            </div>
+          ) : (
             <Button
-              key={`${shift.date}-${shift.time_in}`}
+              key={entry.key}
               variant="shift"
-              className={isSunday ? "sunday-shift" : ""}
+              className={new Date(`${entry.shift.date}T12:00:00Z`).getUTCDay() === 0 ? "sunday-shift" : ""}
               onClick={() => {
                 setEditing(false);
-                setSelected(shift);
+                setSelected(entry.shift);
               }}
             >
               <span className="shift-date">
-                <strong>{dateLabel(shift.date, { month: "short", day: "numeric" })}</strong>
-                <small className="shift-weekday">{dateLabel(shift.date, { weekday: "long" })}</small>
+                <strong>{dateLabel(entry.shift.date, { month: "short", day: "numeric" })}</strong>
+                <small className="shift-weekday">{dateLabel(entry.shift.date, { weekday: "long" })}</small>
                 <span>
-                  {timeLabel(shift.time_in, settings.time_format)} <span className="dash">–</span>{" "}
-                  {timeLabel(shift.time_out, settings.time_format)}
-                  {shift.note && <em>{shift.note}</em>}
+                  {timeLabel(entry.shift.time_in, settings.time_format)} <span className="dash">–</span>{" "}
+                  {timeLabel(entry.shift.time_out, settings.time_format)}
+                  {entry.shift.note && <em>{entry.shift.note}</em>}
                 </span>
               </span>
               <span className="shift-amount">
-                {money(calculate(shift).total)}
+                {money(calculate(entry.shift).total)}
                 <ChevronRight />
               </span>
             </Button>
-          );
-        })}
+          ),
+        )}
       </div>
     ) : (
       <div className="empty-state">
