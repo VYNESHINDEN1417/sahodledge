@@ -33,6 +33,7 @@ export function ExpensesApp() {
   const [expenseDraft, setExpenseDraft] = useState<ExpenseDraft>(newExpenseDraft());
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState("");
+  const [excludeFoodAndDrinks, setExcludeFoodAndDrinks] = useState(false);
   const [selectedExpense, setSelectedExpense] = useState<Expense | null>(null);
   const [editDescription, setEditDescription] = useState("");
   const [editAmount, setEditAmount] = useState("");
@@ -66,10 +67,11 @@ export function ExpensesApp() {
   const activeCutoff = cutoff(selectedStart);
   const cutoffExpenses = useMemo(() => expenses.filter((item) => item.expense_date >= activeCutoff.start && item.expense_date <= activeCutoff.end), [expenses, activeCutoff.start, activeCutoff.end]);
   const cutoffShifts = useMemo(() => shifts.filter((item) => item.date >= activeCutoff.start && item.date <= activeCutoff.end), [shifts, activeCutoff.start, activeCutoff.end]);
-  const totalExpenses = Math.round(cutoffExpenses.reduce((total, item) => total + item.amount, 0) * 100) / 100;
+  const summaryExpenses = useMemo(() => excludeFoodAndDrinks ? cutoffExpenses.filter((item) => item.category !== "Food") : cutoffExpenses, [cutoffExpenses, excludeFoodAndDrinks]);
+  const totalExpenses = Math.round(summaryExpenses.reduce((total, item) => total + item.amount, 0) * 100) / 100;
   const expenseSlices = useMemo(() => {
     const grouped = new Map<string, number>();
-    for (const item of cutoffExpenses) {
+    for (const item of summaryExpenses) {
       const label = item.category ?? "Uncategorized";
       grouped.set(label, (grouped.get(label) ?? 0) + item.amount);
     }
@@ -83,7 +85,7 @@ export function ExpensesApp() {
       offset += percentage;
       return slice;
     });
-  }, [cutoffExpenses, totalExpenses]);
+  }, [summaryExpenses, totalExpenses]);
   const expensePie = expenseSlices.length
     ? `conic-gradient(${expenseSlices.map((slice) => `${slice.color} ${slice.start}% ${slice.end}%`).join(", ")})`
     : "conic-gradient(var(--muted) 0% 100%)";
@@ -160,8 +162,12 @@ export function ExpensesApp() {
             <strong>{money(totalExpenses)}</strong>
             <div className="expense-total-meta">
               <span>{dateLabel(activeCutoff.start, { month: "short", day: "numeric" })} – {dateLabel(activeCutoff.end, { month: "short", day: "numeric", year: "numeric" })}</span>
-              <span>{cutoffExpenses.length} {cutoffExpenses.length === 1 ? "expense" : "expenses"}</span>
+              <span>{summaryExpenses.length} {summaryExpenses.length === 1 ? "expense" : "expenses"}</span>
             </div>
+            <button type="button" className={`expense-food-filter ${excludeFoodAndDrinks ? "is-active" : ""}`} role="switch" aria-checked={excludeFoodAndDrinks} onClick={() => setExcludeFoodAndDrinks((value) => !value)}>
+              <span className="expense-food-filter-track" aria-hidden="true"><span /></span>
+              <span className="expense-food-filter-copy"><strong>Exclude food &amp; drinks</strong><small>{excludeFoodAndDrinks ? "Showing transportation only" : "Include all expenses"}</small></span>
+            </button>
             <div className="expense-remaining-row"><span>REMAINING PAY</span><strong className={remainingPay < 0 ? "is-negative" : ""}>{money(remainingPay)}</strong></div>
             <div className="expense-earned-row"><span>Earned {money(totalEarned)}</span><span>Less expenses {money(totalExpenses)}</span></div>
           </div>
