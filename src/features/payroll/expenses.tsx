@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { calculate, cutoff, dateLabel, manilaToday, money, shiftSchema, type Shift } from "./domain";
 
 const SINGLE_USER_ID = "00000000-0000-4000-8000-000000000001";
-const EXPENSE_CATEGORIES = ["Food", "Shuttle", "Van", "Jeep - Long Distance", "Jeep - Short Distance"] as const;
+const EXPENSE_CATEGORIES = ["Food", "Shuttle", "Van", "Bus - Long Distance", "Jeep - Long Distance", "Jeep - Short Distance"] as const;
 type ExpenseCategory = typeof EXPENSE_CATEGORIES[number];
 type ExpenseDraft = { description: string; amount: string; category: ExpenseCategory };
 type Expense = { id: number; user_id: string; expense_date: string; description: string; amount: number; category: ExpenseCategory | null; created_at: string; updated_at: string };
@@ -28,7 +28,7 @@ export function ExpensesApp() {
   const [today, setToday] = useState(manilaToday);
   const [selectedStart, setSelectedStart] = useState(cutoff(manilaToday()).start);
   const [expandedDays, setExpandedDays] = useState<Record<string, boolean>>({});
-  const [expenseDrafts, setExpenseDrafts] = useState<ExpenseDraft[]>([newExpenseDraft()]);
+  const [expenseDraft, setExpenseDraft] = useState<ExpenseDraft>(newExpenseDraft());
   const [pending, setPending] = useState(false);
   const [notice, setNotice] = useState("");
   const [selectedExpense, setSelectedExpense] = useState<Expense | null>(null);
@@ -98,17 +98,17 @@ export function ExpensesApp() {
 
   const addExpense = async (event: FormEvent<HTMLFormElement>, expenseDate: string) => {
     event.preventDefault();
-    const validRows = expenseDrafts.filter((row) => row.description.trim() && Number.isFinite(Number(row.amount)) && Number(row.amount) > 0);
-    if (!validRows.length) return setNotice("Add at least one purchase with a name and valid cost.");
-    if (validRows.length !== expenseDrafts.length) return setNotice("Complete or remove every purchase row before saving.");
+    const row = expenseDraft;
+    if (!row.description.trim()) return setNotice("Add a purchase name first.");
+    if (!Number.isFinite(Number(row.amount)) || Number(row.amount) <= 0) return setNotice("Enter a valid cost greater than zero.");
     setPending(true);
     try {
-      const { error: saveError } = await supabase.from("payroll_expenses").insert(validRows.map((row) => ({
+      const { error: saveError } = await supabase.from("payroll_expenses").insert({
         user_id: SINGLE_USER_ID, expense_date: expenseDate, description: row.description.trim(), amount: Number(row.amount), category: row.category,
-      })));
+      });
       if (saveError) throw saveError;
-      setExpenseDrafts([newExpenseDraft()]);
-      await refresh(validRows.length === 1 ? "Expense saved." : `${validRows.length} expenses saved.`);
+      setExpenseDraft(newExpenseDraft());
+      await refresh("Expense saved.");
     } catch (saveError) { setNotice(saveError instanceof Error ? saveError.message : "Unable to save these expenses."); }
     finally { setPending(false); }
   };
@@ -145,7 +145,7 @@ export function ExpensesApp() {
           <div><p className="expenses-kicker">SAHOD LEDGER</p><h1>Expenses</h1></div>
           <label className="cutoff-picker">
             <CalendarDays aria-hidden="true" />
-            <select value={selectedStart} onChange={(event) => { setSelectedStart(event.target.value); setExpandedDays({}); setExpenseDrafts([newExpenseDraft()]); }} aria-label="Select payroll cutoff">
+            <select value={selectedStart} onChange={(event) => { setSelectedStart(event.target.value); setExpandedDays({}); setExpenseDraft(newExpenseDraft()); }} aria-label="Select payroll cutoff">
               {cutoffStarts.map((start) => { const period = cutoff(start); return <option key={start} value={start}>{dateLabel(period.start, { month: "short", day: "numeric" })} – {dateLabel(period.end, { month: "short", day: "numeric", year: "numeric" })}</option>; })}
             </select>
             <ChevronDown aria-hidden="true" />
@@ -186,7 +186,7 @@ export function ExpensesApp() {
                   <button type="button" className="expense-day-toggle" aria-expanded={isExpanded} onClick={() => {
                     const opening = !expandedDays[day];
                     setExpandedDays(opening ? { [day]: true } : {});
-                    setExpenseDrafts([newExpenseDraft()]);
+                    setExpenseDraft(newExpenseDraft());
                   }}>
                     <span className="expense-day-date"><strong>{dateLabel(day, { month: "short", day: "numeric" })}</strong><small>{dateLabel(day, { weekday: "long" })}</small></span>
                     <span className="expense-day-total"><strong>{money(dailyTotal)}</strong><small>{entries.length ? `${entries.length} ${entries.length === 1 ? "item" : "items"}` : "No expenses"}</small></span>
@@ -194,18 +194,14 @@ export function ExpensesApp() {
                   </button>
                   {isExpanded && <div className="expense-day-details">
                     <form className="expense-day-entry-form" onSubmit={(event) => void addExpense(event, day)}>
-                      <div className="expense-day-entry-heading"><strong>ADD PURCHASES</strong><span>{dateLabel(day, { weekday: "short", month: "short", day: "numeric" })}</span></div>
-                      {expenseDrafts.map((draft, index) => (
-                        <div className="expense-purchase-row" key={index}>
-                          <label className="expense-purchase-name"><span>NAME</span><input aria-label={`Purchase ${index + 1} name`} placeholder="Food name or expense" maxLength={200} value={draft.description} onChange={(event) => setExpenseDrafts((rows) => rows.map((row, rowIndex) => rowIndex === index ? { ...row, description: event.target.value } : row))} /></label>
-                          <label className="expense-purchase-cost"><span>COST</span><div><b>₱</b><input aria-label={`Purchase ${index + 1} cost`} type="number" min="0.01" step="0.01" inputMode="decimal" placeholder="0.00" value={draft.amount} onChange={(event) => setExpenseDrafts((rows) => rows.map((row, rowIndex) => rowIndex === index ? { ...row, amount: event.target.value } : row))} /></div></label>
-                          <label className="expense-purchase-category"><span>CATEGORY</span><select aria-label={`Purchase ${index + 1} category`} value={draft.category} onChange={(event) => setExpenseDrafts((rows) => rows.map((row, rowIndex) => rowIndex === index ? { ...row, category: event.target.value as ExpenseCategory } : row))}>{EXPENSE_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}</select></label>
-                          {expenseDrafts.length > 1 && <Button type="button" variant="ghost" size="icon" aria-label={`Remove purchase ${index + 1}`} onClick={() => setExpenseDrafts((rows) => rows.filter((_, rowIndex) => rowIndex !== index))}><X /></Button>}
-                        </div>
-                      ))}
+                      <div className="expense-day-entry-heading"><strong>ADD EXPENSE</strong><span>{dateLabel(day, { weekday: "short", month: "short", day: "numeric" })}</span></div>
+                      <div className="expense-purchase-row">
+                        <label className="expense-purchase-name"><span>NAME</span><input aria-label="Purchase name" placeholder="Food name or expense" maxLength={200} value={expenseDraft.description} onChange={(event) => setExpenseDraft((row) => ({ ...row, description: event.target.value }))} /></label>
+                        <label className="expense-purchase-cost"><span>COST</span><div><b>₱</b><input aria-label="Purchase cost" type="number" min="0.01" step="0.01" inputMode="decimal" placeholder="0.00" value={expenseDraft.amount} onChange={(event) => setExpenseDraft((row) => ({ ...row, amount: event.target.value }))} /></div></label>
+                        <label className="expense-purchase-category"><span>CATEGORY</span><select aria-label="Purchase category" value={expenseDraft.category} onChange={(event) => setExpenseDraft((row) => ({ ...row, category: event.target.value as ExpenseCategory }))}>{EXPENSE_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}</select></label>
+                      </div>
                       <div className="expense-day-entry-actions">
-                        <Button type="button" variant="outline" onClick={() => setExpenseDrafts((rows) => [...rows, newExpenseDraft()])}><Plus /> Add another</Button>
-                        <Button type="submit" disabled={pending || !expenseDrafts.some((row) => row.description.trim() && Number(row.amount) > 0)}><Check /> Save purchases</Button>
+                        <Button type="submit" disabled={pending || !expenseDraft.description.trim() || Number(expenseDraft.amount) <= 0}><Check /> Save expense</Button>
                       </div>
                     </form>
                     {entries.length ? entries.map((expense) => (
