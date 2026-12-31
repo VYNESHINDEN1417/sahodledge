@@ -9,11 +9,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { calculate, cutoff, dateLabel, manilaToday, money, shiftSchema, type Shift } from "./domain";
 
 const SINGLE_USER_ID = "00000000-0000-4000-8000-000000000001";
-const EXPENSE_CATEGORIES = ["Food", "Shuttle", "Van", "Bus - Long Distance", "Jeep - Long Distance", "Jeep - Short Distance"] as const;
+const EXPENSE_CATEGORIES = ["Food", "Bus D2P", "Van D2P", "Victory Liner", "San ma Yellow J12", "Gapo Yellow J01"] as const;
 type ExpenseCategory = typeof EXPENSE_CATEGORIES[number];
-type ExpenseDraft = { description: string; amount: string; category: ExpenseCategory };
-type Expense = { id: number; user_id: string; expense_date: string; description: string; amount: number; category: ExpenseCategory | null; created_at: string; updated_at: string };
-const newExpenseDraft = (): ExpenseDraft => ({ description: "", amount: "", category: "Food" });
+type TransportDirection = "Going to Work" | "Going Home";
+type ExpenseDraft = { description: string; amount: string; category: ExpenseCategory; transportDirection: TransportDirection };
+type Expense = { id: number; user_id: string; expense_date: string; description: string; amount: number; category: ExpenseCategory | null; transport_direction: TransportDirection | null; created_at: string; updated_at: string };
+const newExpenseDraft = (): ExpenseDraft => ({ description: "", amount: "", category: "Food", transportDirection: "Going to Work" });
+const isTransportCategory = (category: ExpenseCategory) => category !== "Food";
 
 function makeDays(start: string, end: string) {
   const dates: string[] = [];
@@ -36,12 +38,13 @@ export function ExpensesApp() {
   const [editAmount, setEditAmount] = useState("");
   const [editDate, setEditDate] = useState(today);
   const [editCategory, setEditCategory] = useState<ExpenseCategory>("Food");
+  const [editTransportDirection, setEditTransportDirection] = useState<TransportDirection>("Going to Work");
   const [deleteTarget, setDeleteTarget] = useState<Expense | null>(null);
   const { data, isLoading, error } = useQuery({
     queryKey: ["expenses-ledger", SINGLE_USER_ID], staleTime: 30_000, refetchOnWindowFocus: true,
     queryFn: async () => {
       const [expenseResult, shiftResult] = await Promise.all([
-        supabase.from("payroll_expenses").select("id,user_id,expense_date,description,amount,category,created_at,updated_at").eq("user_id", SINGLE_USER_ID).order("expense_date", { ascending: false }).order("id", { ascending: false }),
+        supabase.from("payroll_expenses").select("id,user_id,expense_date,description,amount,category,transport_direction,created_at,updated_at").eq("user_id", SINGLE_USER_ID).order("expense_date", { ascending: false }).order("id", { ascending: false }),
         supabase.from("payroll_shifts").select("date,time_in,time_out,regular,overtime_rate,regular_end,note").eq("user_id", SINGLE_USER_ID).order("date", { ascending: false }),
       ]);
       if (expenseResult.error) throw expenseResult.error;
@@ -104,7 +107,7 @@ export function ExpensesApp() {
     setPending(true);
     try {
       const { error: saveError } = await supabase.from("payroll_expenses").insert({
-        user_id: SINGLE_USER_ID, expense_date: expenseDate, description: row.description.trim(), amount: Number(row.amount), category: row.category,
+        user_id: SINGLE_USER_ID, expense_date: expenseDate, description: row.description.trim(), amount: Number(row.amount), category: row.category, transport_direction: isTransportCategory(row.category) ? row.transportDirection : null,
       });
       if (saveError) throw saveError;
       setExpenseDraft(newExpenseDraft());
@@ -112,7 +115,7 @@ export function ExpensesApp() {
     } catch (saveError) { setNotice(saveError instanceof Error ? saveError.message : "Unable to save these expenses."); }
     finally { setPending(false); }
   };
-  const openEdit = (expense: Expense) => { setSelectedExpense(expense); setEditDescription(expense.description); setEditAmount(String(expense.amount)); setEditDate(expense.expense_date); setEditCategory(expense.category ?? "Food"); };
+  const openEdit = (expense: Expense) => { setSelectedExpense(expense); setEditDescription(expense.description); setEditAmount(String(expense.amount)); setEditDate(expense.expense_date); setEditCategory(expense.category ?? "Food"); setEditTransportDirection(expense.transport_direction ?? "Going to Work"); };
   const saveEdit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!selectedExpense) return;
@@ -121,7 +124,7 @@ export function ExpensesApp() {
     if (!Number.isFinite(value) || value <= 0) return setNotice("Enter an amount greater than zero.");
     setPending(true);
     try {
-      const { error: saveError } = await supabase.from("payroll_expenses").update({ description: editDescription.trim(), amount: value, expense_date: editDate, category: editCategory, updated_at: new Date().toISOString() }).eq("id", selectedExpense.id).eq("user_id", SINGLE_USER_ID);
+      const { error: saveError } = await supabase.from("payroll_expenses").update({ description: editDescription.trim(), amount: value, expense_date: editDate, category: editCategory, transport_direction: isTransportCategory(editCategory) ? editTransportDirection : null, updated_at: new Date().toISOString() }).eq("id", selectedExpense.id).eq("user_id", SINGLE_USER_ID);
       if (saveError) throw saveError;
       setSelectedExpense(null); await refresh("Expense updated.");
     } catch (saveError) { setNotice(saveError instanceof Error ? saveError.message : "Unable to update this expense."); }
@@ -200,13 +203,14 @@ export function ExpensesApp() {
                         <label className="expense-purchase-cost"><span>COST</span><div><b>₱</b><input aria-label="Purchase cost" type="number" min="0.01" step="0.01" inputMode="decimal" placeholder="0.00" value={expenseDraft.amount} onChange={(event) => setExpenseDraft((row) => ({ ...row, amount: event.target.value }))} /></div></label>
                         <label className="expense-purchase-category"><span>CATEGORY</span><select aria-label="Purchase category" value={expenseDraft.category} onChange={(event) => setExpenseDraft((row) => ({ ...row, category: event.target.value as ExpenseCategory }))}>{EXPENSE_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}</select></label>
                       </div>
+                      {isTransportCategory(expenseDraft.category) && <div className="transport-direction-field"><span>TRIP DIRECTION</span><div className="transport-direction-toggle" role="group" aria-label="Transport direction"><button type="button" aria-pressed={expenseDraft.transportDirection === "Going to Work"} onClick={() => setExpenseDraft((row) => ({ ...row, transportDirection: "Going to Work" }))}>Going to Work</button><button type="button" aria-pressed={expenseDraft.transportDirection === "Going Home"} onClick={() => setExpenseDraft((row) => ({ ...row, transportDirection: "Going Home" }))}>Going Home</button></div></div>}
                       <div className="expense-day-entry-actions">
                         <Button type="submit" disabled={pending || !expenseDraft.description.trim() || Number(expenseDraft.amount) <= 0}><Check /> Save expense</Button>
                       </div>
                     </form>
                     {entries.length ? entries.map((expense) => (
                       <div className="expense-transaction" key={expense.id}>
-                        <div className="expense-transaction-copy"><strong>{expense.description}</strong><span>{expense.category ?? "Uncategorized"} · {money(expense.amount)}</span></div>
+                        <div className="expense-transaction-copy"><strong>{expense.description}</strong><span>{expense.category ?? "Uncategorized"}{expense.transport_direction ? ` · ${expense.transport_direction}` : ""} · {money(expense.amount)}</span></div>
                         <div className="expense-transaction-actions">
                           <Button type="button" variant="ghost" size="icon" aria-label={`Edit ${expense.description}`} onClick={() => openEdit(expense)}><Pencil /></Button>
                           <Button type="button" variant="ghost" size="icon" aria-label={`Delete ${expense.description}`} onClick={() => setDeleteTarget(expense)}><Trash2 /></Button>
@@ -237,6 +241,7 @@ export function ExpensesApp() {
             <label>Amount (PHP)<input type="number" min="0.01" step="0.01" inputMode="decimal" value={editAmount} onChange={(event) => setEditAmount(event.target.value)} /></label>
             <label>Expense date<input type="date" value={editDate} onChange={(event) => setEditDate(event.target.value)} /></label>
             <label>Category<select value={editCategory} onChange={(event) => setEditCategory(event.target.value as ExpenseCategory)}>{EXPENSE_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}</select></label>
+            {isTransportCategory(editCategory) && <div className="transport-direction-field"><span>TRIP DIRECTION</span><div className="transport-direction-toggle" role="group" aria-label="Transport direction"><button type="button" aria-pressed={editTransportDirection === "Going to Work"} onClick={() => setEditTransportDirection("Going to Work")}>Going to Work</button><button type="button" aria-pressed={editTransportDirection === "Going Home"} onClick={() => setEditTransportDirection("Going Home")}>Going Home</button></div></div>}
             <div className="dialog-actions"><Button type="button" variant="outline" onClick={() => setSelectedExpense(null)}>Cancel</Button><Button type="submit" disabled={pending || !editDescription.trim() || Number(editAmount) <= 0}><Check /> Save changes</Button></div>
           </form>
         </DialogContent>
