@@ -1455,6 +1455,14 @@ h2 {
 .expense-total-copy > p { margin: 0; color: var(--muted-foreground); font-size: 9px; font-weight: 700; letter-spacing: .1em; }
 .expense-total-copy > strong { display: block; margin-top: 3px; color: var(--foreground); font-size: clamp(27px, 7vw, 34px); line-height: 1.15; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .expense-total-meta { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; color: var(--muted-foreground); font-size: 9px; }
+.expense-food-filter { display: flex; align-items: center; width: 100%; gap: 8px; margin-top: 10px; padding: 7px 8px; border: 1px solid var(--border); border-radius: 8px; background: color-mix(in srgb, var(--secondary) 72%, transparent); color: var(--foreground); text-align: left; cursor: pointer; }
+.expense-food-filter-track { position: relative; width: 30px; height: 17px; flex: 0 0 30px; border-radius: 999px; background: var(--muted); transition: background .18s ease; }
+.expense-food-filter-track > span { position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: white; transition: transform .18s ease; }
+.expense-food-filter.is-active .expense-food-filter-track { background: var(--success); }
+.expense-food-filter.is-active .expense-food-filter-track > span { transform: translateX(13px); }
+.expense-food-filter-copy { display: grid; min-width: 0; gap: 1px; }
+.expense-food-filter-copy strong { font-size: 9px; font-weight: 700; }
+.expense-food-filter-copy small { color: var(--muted-foreground); font-size: 8px; }
 .expense-remaining-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border); }
 .expense-remaining-row span { color: var(--muted-foreground); font-size: 9px; font-weight: 700; letter-spacing: .08em; }
 .expense-remaining-row strong { color: var(--success); font-size: 16px; font-variant-numeric: tabular-nums; }
