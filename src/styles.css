@@ -1460,17 +1460,26 @@ h2 {
 .expense-remaining-row strong { color: var(--success); font-size: 16px; font-variant-numeric: tabular-nums; }
 .expense-remaining-row strong.is-negative { color: #f87171; }
 .expense-earned-row { display: flex; justify-content: space-between; gap: 8px; margin-top: 3px; color: var(--muted-foreground); font-size: 8px; }
-.expense-add-panel { flex: 0 0 auto; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
-.expense-add-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.expense-add-heading span { color: var(--primary); font-size: 9px; font-weight: 700; letter-spacing: .08em; }
-.expense-add-heading small { color: var(--muted-foreground); font-size: 9px; }
-.expense-add-panel form { display: grid; gap: 7px; }
-.expense-add-panel input, .expense-edit-form input { min-width: 0; width: 100%; height: 35px; padding: 0 10px; border: 1px solid var(--input); border-radius: 7px; background: var(--secondary); color: var(--foreground); font-size: 12px; }
+ .expense-day-entry-form { display: grid; gap: 9px; padding: 10px; margin: 2px 0 10px; border: 1px solid var(--border); border-radius: 9px; background: color-mix(in srgb, var(--card) 92%, var(--primary) 8%); }
+.expense-day-entry-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.expense-day-entry-heading strong { color: var(--primary); font-size: 9px; letter-spacing: .09em; }
+.expense-day-entry-heading span { color: var(--muted-foreground); font-size: 9px; }
+.expense-purchase-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(84px, .48fr) 30px; gap: 7px; align-items: end; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.expense-purchase-row label { display: grid; min-width: 0; gap: 4px; }
+.expense-purchase-row label > span { color: var(--muted-foreground); font-size: 8px; font-weight: 750; letter-spacing: .08em; }
+.expense-purchase-row input, .expense-purchase-row select, .expense-edit-form select { width: 100%; min-width: 0; height: 34px; padding: 0 8px; border: 1px solid var(--input); border-radius: 6px; background: var(--secondary); color: var(--foreground); font-size: 11px; }
+.expense-purchase-cost > div { display: flex; align-items: center; min-width: 0; gap: 4px; height: 34px; padding-left: 7px; border: 1px solid var(--input); border-radius: 6px; background: var(--secondary); }
+.expense-purchase-cost > div b { color: var(--muted-foreground); font-size: 10px; }
+.expense-purchase-cost input { border: 0; padding-left: 0; background: transparent; }
+.expense-purchase-category { grid-column: 1 / 3; }
+.expense-purchase-row > button { width: 30px; height: 30px; min-height: 30px; }
+.expense-purchase-row > button svg { width: 13px; height: 13px; }
+.expense-day-entry-actions { display: flex; align-items: center; justify-content: space-between; gap: 7px; }
+.expense-day-entry-actions button { min-height: 33px; height: 33px; padding: 0 9px; font-size: 10px; }
+.expense-day-entry-actions button svg { width: 13px; height: 13px; }
+.expense-edit-form select { height: 40px; }
+ .expense-edit-form input { min-width: 0; width: 100%; height: 35px; padding: 0 10px; border: 1px solid var(--input); border-radius: 7px; background: var(--secondary); color: var(--foreground); font-size: 12px; }
 .expense-add-controls { display: flex; align-items: center; gap: 8px; }
-.expense-amount-input { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; padding-left: 10px; border: 1px solid var(--input); border-radius: 7px; background: var(--secondary); color: var(--muted-foreground); font-size: 12px; }
-.expense-amount-input input { border: 0; padding-left: 0; background: transparent; }
-.expense-add-controls > button { height: 35px; flex: 0 0 auto; padding: 0 11px; font-size: 10px; }
-.expense-add-controls > button svg { width: 13px; height: 13px; }
 .expense-ledger-section { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; overflow: hidden; }
 .expense-ledger-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex: 0 0 auto; padding: 3px 1px 8px; }
 .expense-ledger-title h2 { font-size: 13px; }
@@ -1501,7 +1510,7 @@ h2 {
 .expenses-loading, .expenses-error { flex: 0 0 auto; padding: 7px 0; color: var(--muted-foreground); font-size: 10px; }
 .expenses-error { color: #f87171; }
 .expenses-view .bottom-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-height: 720px) { .expenses-view .expenses-main { gap: 7px; padding-top: 8px; } .expense-total-panel { padding: 10px 11px 8px; } .expense-total-panel > strong { font-size: 27px; } .expense-pie { width: 76px; height: 76px; flex-basis: 76px; } .expense-remaining-row { margin-top: 7px; padding-top: 6px; } .expense-add-panel { padding: 8px 10px; } .expense-day-toggle { min-height: 43px; } }
+@media (max-height: 720px) { .expenses-view .expenses-main { gap: 7px; padding-top: 8px; } .expense-total-panel { padding: 10px 11px 8px; } .expense-total-panel > strong { font-size: 27px; } .expense-pie { width: 76px; height: 76px; flex-basis: 76px; } .expense-remaining-row { margin-top: 7px; padding-top: 6px; } .expense-day-toggle { min-height: 43px; } }
 @media (min-width: 768px) { .expenses-view { padding-left: 40px; padding-right: 40px; } .expenses-view .expenses-main { padding-top: 24px; } }
 
 .tax-banner { display: inline-flex; align-items: center; align-self: flex-start; gap: 5px; width: fit-content; margin: 7px 0 0 2px; padding: 4px 9px; border: 1px solid rgb(245 158 11 / 38%); border-radius: 999px; background: rgb(245 158 11 / 13%); color: #fbbf24; font-size: 10px; font-weight: 800; line-height: 1.2; letter-spacing: .035em; }
@@ -1534,4 +1543,10 @@ h2 {
   .expense-breakdown { padding-left: 6px; }
   .expense-pie { width: 70px; height: 70px; flex-basis: 70px; }
   .expense-pie-legend b, .expense-pie-legend small { font-size: 6px; }
+}
+
+@media (max-width: 360px) {
+  .expense-purchase-row { grid-template-columns: minmax(0, 1fr) minmax(76px, .48fr) 28px; gap: 5px; }
+  .expense-day-entry-form { padding: 8px; }
+  .expense-day-entry-actions button { padding: 0 7px; font-size: 9px; }
 }
